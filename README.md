@@ -1,33 +1,29 @@
-# web-projesi
+# FitLife – Kişisel Fitness ve Spor Rehberi
 
-Kişisel Fitness ve Spor Rehberi Web Sitesi, spor yapmak isteyen kişilerin antrenman, beslenme ve gelişim süreçlerini daha düzenli yönetmelerine yardımcı olmak için tasarlanır.
+**FitLife**, spor yapmak isteyen kişilerin egzersiz hareketlerini öğrenmesini, kas gruplarına göre antrenman programlarını incelemesini ve kendi antrenman listelerini oluşturmasını sağlayan modern, mobil uyumlu bir web uygulamasıdır.
 
-Yani bu site, kullanıcının kişisel spor danışmanı gibi çalışan bir rehberdir.
-Ne işe yarar?
-1. Antrenman öğrenme: Göğüs, sırt, kol, omuz, bacak ve karın hareketlerinin nasıl yapılacağını gösterir.
-2. Program oluşturma: Kullanıcının haftalık spor programını düzenlemesine yardımcı olur.
-3. Beslenme bilgisi: Protein, karbonhidrat ve yağ kaynakları hakkında bilgi verir.
-4. Kalori hesaplama: Kullanıcının günlük tahmini kalori ihtiyacını hesaplar.
-5. Gelişim takibi: Kullanıcının kilosunu ve spor ilerlemesini kaydetmesine yardımcı olur.
-6. Fitness hedefleri: Kas geliştirme, kilo verme veya form koruma hedeflerine yönelik rehberlik sağlar.
-Örnek kullanım
+## Projenin Amacı
 
+Bu proje, fitness ile ilgilenen kullanıcıların ihtiyaç duydukları temel egzersiz bilgilerine tek bir platform üzerinden hızlı ve düzenli şekilde ulaşabilmesi amacıyla geliştirilmiştir. Kullanıcılar karmaşık menüler arasında kaybolmadan çalışmak istedikleri kas grubunu filtreleyebilir, hareket detaylarını inceleyebilir ve kendi antrenman programlarını planlayabilir.
 
+## Özellikler
 
+* **Antrenman Arama:** Egzersiz veya kas bölgesi adına göre (örn. *Bench, Squat, Curl*) kartlar arasında anlık arama yapabilme.
+* **Kategoriye Göre Filtreleme:** Antrenman programlarını *Tümü*, *Üst Vücut*, *Kol* ve *Alt Vücut* kategorilerine göre tek tıkla filtreleme.
+* **Canlı Program Oluşturucu:** Beğenilen antrenmanları `+ Programıma Ekle` butonuyla kişisel listeye ekleme, seçilen toplam antrenman sayısını canlı takip etme ve tek tuşla sıfırlama.
+* **Egzersiz Detay Penceresi (Modal):** Her antrenman kartındaki `Detaylar` butonuna tıklandığında ilgili bölgenin set, tekrar ve dinlenme sürelerini açılır pencerede görüntüleme.
+* **Beslenme Rehberi ve İletişim:** Temel beslenme önerileri ve JavaScript doğrulamalı etkileşimli iletişim formu.
+* **Mobil Uyumlu (Responsive) Tasarım:** Masaüstü, tablet ve mobil ekran boyutlarına tam uyum sağlayan modern karanlık tema arayüzü.
 
+## Kullanılan Teknolojiler
 
+* **HTML5:** Sayfa iskeleti ve semantik yapı
+* **CSS3:** Flexbox düzeni, modern kart tasarımları, açılır pencere (Modal) ve mobil uyumluluk (`@media`)
+* **JavaScript (ES6+):** DOM manipülasyonu, canlı arama, kategori filtreleme, dinamik sayaç ve form yönetimi
+* **Git & GitHub:** Issue takibi, branch yönetimi (`feature/arama-filtreleme`, `feature/kullanici-etkilesimi`) ve Pull Request iş akışı
 
+## Kurulum ve Çalıştırma
 
-behance.net
-
-
-Bir kullanıcı siteye girdiğinde:
-- Kilosunu ve boyunu girer.
-- Günlük kalori ihtiyacını hesaplar.
-- İstediği kas grubuna ait egzersizleri inceler.
-- Haftalık antrenman programını takip eder.
-- Kilosundaki değişimleri kaydeder.
-Projenin amacı (öğretmene anlatmak için)
-Bu projeyi, fitness ile ilgilenen kişilerin spor ve beslenme süreçlerini tek bir platform üzerinden takip edebilmesi amacıyla geliştirmek istiyorum. Kullanıcıların egzersiz hareketlerini öğrenmesini, antrenman programlarını incelemesini, günlük kalori ihtiyaçlarını hesaplamasını ve fiziksel gelişimlerini takip etmesini sağlamayı hedefliyorum.
-
-Kısacası: Spor yapan kişilerin antrenmanlarını planlamasına, beslenmelerini düzenlemesine ve gelişimlerini takip etmesine yardımcı olan bir web sitesidir.
+1. Depoyu bilgisayarınıza indirin veya klonlayın:
+   ```bash
+   git clone [https://github.com/vesemr/FitLife.git](https://github.com/vesemr/FitLife.git)
