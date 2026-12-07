@@ -30,6 +30,12 @@
     <section id="antrenman">
         <h2>Antrenman Programları</h2>
 
+        <!-- Yeni Kullanıcı Etkileşimi 1: Canlı Program Sayacı -->
+        <div class="program-ozeti">
+            <span>Seçilen Antrenman: <strong id="secilenSayisi">0</strong></span>
+            <button id="sifirlaBtn" class="mini-btn">Seçimi Sıfırla</button>
+        </div>
+
         <!-- Arama ve Filtreleme Alanı -->
         <div class="kontrol-paneli">
             <input type="text" id="aramaKutusu" placeholder="Bölge veya hareket ara (örn: Bench, Squat)...">
@@ -45,29 +51,58 @@
         <p id="sonucYok" class="gizli">Aradığınız kritere uygun antrenman bulunamadı.</p>
 
         <div class="cards" id="antrenmanKartlari">
-            <div class="card" data-kategori="ust-vucut">
+            <div class="card" data-kategori="ust-vucut" data-detay="4 Set x 8-10 Tekrar | Set arası 90 sn dinlenme. Ağırlığı kontrollü indir.">
                 <h3>Göğüs Antrenmanı</h3>
                 <p>Barbell Bench Press, Şınav ve Incline Dumbbell Press egzersizleri.</p>
+                <div class="kart-aksiyonlar">
+                    <button class="ekle-btn">+ Programıma Ekle</button>
+                    <button class="detay-btn">Detaylar</button>
+                </div>
             </div>
-            <div class="card" data-kategori="ust-vucut">
+
+            <div class="card" data-kategori="ust-vucut" data-detay="4 Set x 10-12 Tekrar | Kürek kemiklerini sıkarak çekiş yap.">
                 <h3>Sırt Antrenmanı</h3>
                 <p>Barbell Row, Lat Pulldown ve Seated Cable Row hareketleri.</p>
+                <div class="kart-aksiyonlar">
+                    <button class="ekle-btn">+ Programıma Ekle</button>
+                    <button class="detay-btn">Detaylar</button>
+                </div>
             </div>
-            <div class="card" data-kategori="ust-vucut">
+
+            <div class="card" data-kategori="ust-vucut" data-detay="3 Set x 12-15 Tekrar | Omuz başlarını yakmak için düşük ağırlık yüksek form.">
                 <h3>Omuz Antrenmanı</h3>
                 <p>Overhead Press, Lateral Raise ve Face Pull egzersizleri.</p>
+                <div class="kart-aksiyonlar">
+                    <button class="ekle-btn">+ Programıma Ekle</button>
+                    <button class="detay-btn">Detaylar</button>
+                </div>
             </div>
-            <div class="card" data-kategori="kol">
+
+            <div class="card" data-kategori="kol" data-detay="3 Set x 10-12 Tekrar | Dirsekleri sabit tutarak sadece ön kolu çalıştır.">
                 <h3>Ön Kol (Biceps)</h3>
                 <p>Barbell Curl, Hammer Curl ve Concentration Curl hareketleri.</p>
+                <div class="kart-aksiyonlar">
+                    <button class="ekle-btn">+ Programıma Ekle</button>
+                    <button class="detay-btn">Detaylar</button>
+                </div>
             </div>
-            <div class="card" data-kategori="kol">
+
+            <div class="card" data-kategori="kol" data-detay="3 Set x 12 Tekrar | Tepe noktada kası 1 saniye sık.">
                 <h3>Arka Kol (Triceps)</h3>
                 <p>Triceps Pushdown, Skullcrusher ve Dips egzersizleri.</p>
+                <div class="kart-aksiyonlar">
+                    <button class="ekle-btn">+ Programıma Ekle</button>
+                    <button class="detay-btn">Detaylar</button>
+                </div>
             </div>
-            <div class="card" data-kategori="alt-vucut">
+
+            <div class="card" data-kategori="alt-vucut" data-detay="4 Set x 8-10 Tekrar | Set arası 2 dakika dinlenme. Derinlik ve form öncelikli.">
                 <h3>Bacak Antrenmanı</h3>
                 <p>Squat, Leg Press, Romanian Deadlift ve Lunge hareketleri.</p>
+                <div class="kart-aksiyonlar">
+                    <button class="ekle-btn">+ Programıma Ekle</button>
+                    <button class="detay-btn">Detaylar</button>
+                </div>
             </div>
         </div>
     </section>
@@ -93,6 +128,15 @@
     <footer>
         <p>© 2026 FitLife | Tüm Hakları Saklıdır.</p>
     </footer>
+
+    <!-- Yeni Kullanıcı Etkileşimi 2: Antrenman Detay Modalı -->
+    <div id="detayModal" class="modal gizli">
+        <div class="modal-kutu">
+            <span id="modalKapat" class="kapat-btn">&times;</span>
+            <h3 id="modalBaslik">Antrenman Başlığı</h3>
+            <p id="modalIcerik">Set ve tekrar bilgileri burada görünecek.</p>
+        </div>
+    </div>
 
     <!-- JavaScript Dosyası -->
     <script src="script.js"></script>
