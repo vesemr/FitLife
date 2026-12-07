@@ -48,3 +48,53 @@ filtreButonlari.forEach(buton => {
         kartlariFiltrele();
     });
 });
+
+// Kullanıcı Etkileşimi: Programıma Ekle Sayacı ve Detay Modalı
+const ekleButonlari = document.querySelectorAll(".ekle-btn");
+const detayButonlari = document.querySelectorAll(".detay-btn");
+const secilenSayisiEl = document.getElementById("secilenSayisi");
+const sifirlaBtn = document.getElementById("sifirlaBtn");
+
+const modal = document.getElementById("detayModal");
+const modalBaslik = document.getElementById("modalBaslik");
+const modalIcerik = document.getElementById("modalIcerik");
+const modalKapat = document.getElementById("modalKapat");
+
+function sayaciGuncelle() {
+    const seciliSayisi = document.querySelectorAll(".ekle-btn.secildi").length;
+    secilenSayisiEl.textContent = seciliSayisi;
+}
+
+ekleButonlari.forEach(btn => {
+    btn.addEventListener("click", () => {
+        btn.classList.toggle("secildi");
+        if (btn.classList.contains("secildi")) {
+            btn.textContent = "Programda ✓";
+        } else {
+            btn.textContent = "+ Programıma Ekle";
+        }
+        sayaciGuncelle();
+    });
+});
+
+sifirlaBtn.addEventListener("click", () => {
+    ekleButonlari.forEach(btn => {
+        btn.classList.remove("secildi");
+        btn.textContent = "+ Programıma Ekle";
+    });
+    sayaciGuncelle();
+});
+
+detayButonlari.forEach(btn => {
+    btn.addEventListener("click", () => {
+        const kart = btn.closest(".card");
+        modalBaslik.textContent = kart.querySelector("h3").textContent;
+        modalIcerik.textContent = kart.getAttribute("data-detay");
+        modal.classList.remove("gizli");
+    });
+});
+
+modalKapat.addEventListener("click", () => modal.classList.add("gizli"));
+modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.classList.add("gizli");
+});
