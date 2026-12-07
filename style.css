@@ -1,23 +1,30 @@
-
+/* Genel Ayarlar */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
 }
 
 body {
-    font-family: Arial, sans-serif;
     background-color: #111;
     color: white;
 }
 
-/* Menü */
+/* Menü Tasarımı */
 header {
     background-color: #1b1b1b;
     padding: 20px 8%;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
 }
 
 header h1 {
@@ -29,16 +36,18 @@ header span {
 }
 
 nav a {
-    color: white;
+    color: #ccc;
     text-decoration: none;
     margin-left: 20px;
+    font-weight: bold;
+    transition: color 0.3s ease;
 }
 
 nav a:hover {
     color: #39d353;
 }
 
-/* Ana sayfa */
+/* Ana Sayfa (Hero) Tasarımı */
 .hero {
     text-align: center;
     padding: 120px 20px;
@@ -46,12 +55,14 @@ nav a:hover {
 }
 
 .hero h2 {
-    font-size: 35px;
+    font-size: 38px;
     margin-bottom: 20px;
 }
 
 .hero p {
+    font-size: 18px;
     margin-bottom: 30px;
+    color: #ddd;
 }
 
 .btn {
@@ -60,37 +71,95 @@ nav a:hover {
     padding: 12px 25px;
     text-decoration: none;
     border-radius: 5px;
+    font-weight: bold;
+    transition: background-color 0.3s;
 }
 
-/* Bölümler */
+.btn:hover {
+    background-color: #269c3b;
+}
+
+/* Bölümlerin Genel Tasarımı */
 section {
-    padding: 60px 8%;
+    padding: 80px 8%;
     text-align: center;
 }
 
 section h2 {
     margin-bottom: 30px;
     color: #39d353;
+    font-size: 28px;
 }
 
-/* Kartlar */
+/* Arama ve Filtreleme */
+.kontrol-paneli {
+    max-width: 700px;
+    margin: 0 auto 35px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+#aramaKutusu {
+    width: 100%;
+    padding: 14px;
+    border-radius: 8px;
+    background-color: #222;
+    color: white;
+    border: 1px solid #333;
+}
+
+.filtre-butonlari {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.filtre-btn {
+    background-color: #242424;
+    color: #ccc;
+    padding: 10px 18px;
+    border: 1px solid #333;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+.filtre-btn.aktif, .filtre-btn:hover {
+    background-color: #39d353;
+    color: #111;
+    border-color: #39d353;
+}
+
+.gizli {
+    display: none !important;
+}
+
+#sonucYok {
+    color: #ff6b6b;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+/* Antrenman Kartları */
 .cards {
     display: flex;
     justify-content: center;
-    gap: 20px;
+    gap: 25px;
     flex-wrap: wrap;
 }
 
 .card {
     background-color: #242424;
-    padding: 35px 20px;
-    width: 250px;
+    padding: 40px 20px;
+    width: 300px;
     border-radius: 10px;
-    transition: 0.3s;
+    transition: transform 0.3s, background-color 0.3s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
 }
 
 .card:hover {
-    transform: translateY(-8px);
+    transform: translateY(-10px);
     background-color: #303b32;
 }
 
@@ -99,9 +168,14 @@ section h2 {
     color: #39d353;
 }
 
-/* İletişim */
+.card p {
+    color: #ccc;
+    line-height: 1.6;
+}
+
+/* İletişim Formu */
 form {
-    max-width: 400px;
+    max-width: 450px;
     margin: auto;
     display: flex;
     flex-direction: column;
@@ -109,48 +183,61 @@ form {
 }
 
 input, textarea {
-    padding: 12px;
+    padding: 15px;
     border: none;
     border-radius: 5px;
+    background-color: #222;
+    color: white;
+    font-size: 16px;
+    outline: none;
+}
+
+input:focus, textarea:focus {
+    border: 1px solid #39d353;
 }
 
 textarea {
     height: 120px;
+    resize: none;
 }
 
 button {
-    padding: 12px;
+    padding: 15px;
     background-color: #39d353;
+    color: black;
     border: none;
     cursor: pointer;
     font-weight: bold;
+    font-size: 16px;
     border-radius: 5px;
+    transition: 0.3s;
 }
 
 button:hover {
     background-color: #269c3b;
 }
 
-/* Alt bilgi */
+/* Footer (Alt Bilgi) */
 footer {
     background-color: #1b1b1b;
     text-align: center;
-    padding: 20px;
+    padding: 25px;
+    color: #777;
 }
 
-/* Telefon uyumu */
-@media (max-width: 650px) {
+/* Mobil Cihazlar İçin Uyumluluk */
+@media (max-width: 768px) {
     header {
         flex-direction: column;
-        gap: 20px;
+        gap: 15px;
     }
-
     nav a {
-        margin: 5px;
-        display: inline-block;
+        margin: 0 10px;
     }
-
     .hero h2 {
-        font-size: 26px;
+        font-size: 28px;
+    }
+    .card {
+        width: 100%;
     }
 }

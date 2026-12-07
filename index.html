@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -9,10 +8,9 @@
 </head>
 <body>
 
-    <!-- Menü -->
+    <!-- Menü Alanı -->
     <header>
         <h1>FIT<span>LIFE</span></h1>
-
         <nav>
             <a href="#anasayfa">Ana Sayfa</a>
             <a href="#antrenman">Antrenmanlar</a>
@@ -21,48 +19,68 @@
         </nav>
     </header>
 
-    <!-- Ana Sayfa -->
+    <!-- Ana Sayfa (Hero Bölümü) -->
     <section id="anasayfa" class="hero">
         <h2>Güçlü Bir Vücut, Sağlıklı Bir Yaşam!</h2>
         <p>Fitness yolculuğuna bugün başla.</p>
         <a href="#antrenman" class="btn">Antrenmanları Keşfet</a>
     </section>
 
-    <!-- Antrenmanlar -->
+    <!-- Antrenmanlar Bölümü -->
     <section id="antrenman">
         <h2>Antrenman Programları</h2>
 
-        <div class="cards">
-            <div class="card">
+        <!-- Arama ve Filtreleme Alanı -->
+        <div class="kontrol-paneli">
+            <input type="text" id="aramaKutusu" placeholder="Bölge veya hareket ara (örn: Bench, Squat)...">
+            
+            <div class="filtre-butonlari">
+                <button class="filtre-btn aktif" data-kategori="hepsi">Tümü</button>
+                <button class="filtre-btn" data-kategori="ust-vucut">Üst Vücut</button>
+                <button class="filtre-btn" data-kategori="kol">Kol</button>
+                <button class="filtre-btn" data-kategori="alt-vucut">Alt Vücut</button>
+            </div>
+        </div>
+
+        <p id="sonucYok" class="gizli">Aradığınız kritere uygun antrenman bulunamadı.</p>
+
+        <div class="cards" id="antrenmanKartlari">
+            <div class="card" data-kategori="ust-vucut">
                 <h3>Göğüs Antrenmanı</h3>
-                <p>Bench Press, Şınav ve Dumbbell Press.</p>
+                <p>Barbell Bench Press, Şınav ve Incline Dumbbell Press egzersizleri.</p>
             </div>
-
-            <div class="card">
-                <h3>Kol Antrenmanı</h3>
-                <p>Biceps Curl, Hammer Curl ve Triceps.</p>
+            <div class="card" data-kategori="ust-vucut">
+                <h3>Sırt Antrenmanı</h3>
+                <p>Barbell Row, Lat Pulldown ve Seated Cable Row hareketleri.</p>
             </div>
-
-            <div class="card">
+            <div class="card" data-kategori="ust-vucut">
+                <h3>Omuz Antrenmanı</h3>
+                <p>Overhead Press, Lateral Raise ve Face Pull egzersizleri.</p>
+            </div>
+            <div class="card" data-kategori="kol">
+                <h3>Ön Kol (Biceps)</h3>
+                <p>Barbell Curl, Hammer Curl ve Concentration Curl hareketleri.</p>
+            </div>
+            <div class="card" data-kategori="kol">
+                <h3>Arka Kol (Triceps)</h3>
+                <p>Triceps Pushdown, Skullcrusher ve Dips egzersizleri.</p>
+            </div>
+            <div class="card" data-kategori="alt-vucut">
                 <h3>Bacak Antrenmanı</h3>
-                <p>Squat, Leg Press ve Lunge.</p>
+                <p>Squat, Leg Press, Romanian Deadlift ve Lunge hareketleri.</p>
             </div>
         </div>
     </section>
 
-    <!-- Beslenme -->
+    <!-- Beslenme Bölümü -->
     <section id="beslenme">
         <h2>Sağlıklı Beslenme</h2>
-        <p>
-            Kas gelişimi ve sağlıklı yaşam için dengeli beslen,
-            yeterli protein al ve su tüketimini ihmal etme.
-        </p>
+        <p>Kas gelişimi ve sağlıklı yaşam için dengeli beslen, yeterli protein al ve su tüketimini ihmal etme.</p>
     </section>
 
-    <!-- İletişim -->
+    <!-- İletişim Bölümü -->
     <section id="iletisim">
         <h2>Bize Ulaşın</h2>
-
         <form id="iletisimFormu">
             <input type="text" id="isim" placeholder="Adınız" required>
             <input type="email" id="email" placeholder="E-posta adresiniz" required>
@@ -71,12 +89,12 @@
         </form>
     </section>
 
-    <!-- Alt Bilgi -->
+    <!-- Alt Bilgi (Footer) -->
     <footer>
         <p>© 2026 FitLife | Tüm Hakları Saklıdır.</p>
     </footer>
 
+    <!-- JavaScript Dosyası -->
     <script src="script.js"></script>
-
 </body>
 </html>
