@@ -1,100 +1,320 @@
-// İletişim Formu İşlevi
-const iletisimFormu = document.getElementById("iletisimFormu");
+(() => {
+    const iletisimFormu = document.getElementById('iletisimFormu');
+    const iletisimDurum = document.getElementById('iletisimDurum');
+    const aramaKutusu = document.getElementById('aramaKutusu');
+    const filtreKonteyner = document.querySelector('.filtre-butonlari');
+    const kartKonteyner = document.getElementById('antrenmanKartlari');
+    const sonucYokMesaji = document.getElementById('sonucYok');
+    const secilenSayisiEl = document.getElementById('secilenSayisi');
+    const sifirlaBtn = document.getElementById('sifirlaBtn');
+    const modal = document.getElementById('detayModal');
+    const modalBaslik = document.getElementById('modalBaslik');
+    const modalIcerik = document.getElementById('modalIcerik');
+    const modalEgzersizListesi = document.getElementById('modalEgzersizListesi');
+    const modalKapat = document.getElementById('modalKapat');
+    const nutritionCardsEl = document.getElementById('nutritionCards');
 
-iletisimFormu.addEventListener("submit", function(event) {
-    event.preventDefault();
-    let isim = document.getElementById("isim").value;
-    alert("Teşekkürler " + isim + "! Mesajınız başarıyla alındı.");
-    iletisimFormu.reset();
-});
+    let aktifKategori = 'hepsi';
+    let programDataMap = new Map();
+    const seciliProgramAnahtarlari = new Set();
 
-// Arama ve Filtreleme İşlevleri
-const aramaKutusu = document.getElementById("aramaKutusu");
-const filtreButonlari = document.querySelectorAll(".filtre-btn");
-const kartlar = document.querySelectorAll("#antrenmanKartlari .card");
-const sonucYokMesaji = document.getElementById("sonucYok");
+    function kartAnahtari(kart) {
+        return kart.getAttribute('data-program-id') || kart.querySelector('h3')?.textContent.trim() || '';
+    }
 
-let aktifKategori = "hepsi";
+    function sayaciGuncelle() {
+        const kartlar = kartKonteyner.querySelectorAll('.card');
+        let secili = 0;
+        kartlar.forEach((kart) => {
+            const btn = kart.querySelector('.ekle-btn');
+            const anahtar = kartAnahtari(kart);
+            const aktif = seciliProgramAnahtarlari.has(anahtar);
+            if (btn) {
+                btn.classList.toggle('secildi', aktif);
+                btn.textContent = aktif ? 'Programda ✓' : '+ Programıma Ekle';
+            }
+            if (aktif) secili++;
+        });
+        secilenSayisiEl.textContent = String(secili);
+    }
 
-function kartlariFiltrele() {
-    const arananMetin = aramaKutusu.value.toLowerCase().trim();
-    let gorunenKartSayisi = 0;
+    function kartlariFiltrele() {
+        const arananMetin = aramaKutusu.value.toLocaleLowerCase('tr-TR').trim();
+        const kartlar = kartKonteyner.querySelectorAll('.card');
+        let gorunenKartSayisi = 0;
 
-    kartlar.forEach(kart => {
-        const kartKategori = kart.getAttribute("data-kategori");
-        const kartMetni = kart.textContent.toLowerCase();
+        kartlar.forEach((kart) => {
+            const kartKategori = kart.getAttribute('data-kategori') || '';
+            const baslik = kart.querySelector('h3')?.textContent || '';
+            const aciklama = kart.querySelector('p')?.textContent || '';
+            const detay = kart.getAttribute('data-detay') || '';
+            const aramaMetni = `${baslik} ${aciklama} ${detay}`.toLocaleLowerCase('tr-TR');
 
-        const kategoriUyuyor = aktifKategori === "hepsi" || kartKategori === aktifKategori;
-        const aramaUyuyor = kartMetni.includes(arananMetin);
+            const kategoriUyuyor = aktifKategori === 'hepsi' || kartKategori === aktifKategori;
+            const aramaUyuyor = !arananMetin || aramaMetni.includes(arananMetin);
 
-        if (kategoriUyuyor && aramaUyuyor) {
-            kart.classList.remove("gizli");
-            gorunenKartSayisi++;
-        } else {
-            kart.classList.add("gizli");
+            if (kategoriUyuyor && aramaUyuyor) {
+                kart.classList.remove('gizli');
+                gorunenKartSayisi++;
+            } else {
+                kart.classList.add('gizli');
+            }
+        });
+
+        sonucYokMesaji.classList.toggle('gizli', gorunenKartSayisi > 0);
+    }
+
+    function renderKategoriler(categories) {
+        if (!Array.isArray(categories) || categories.length === 0) return;
+
+        filtreKonteyner.textContent = '';
+        const allBtn = document.createElement('button');
+        allBtn.className = 'filtre-btn aktif';
+        allBtn.setAttribute('data-kategori', 'hepsi');
+        allBtn.textContent = 'Tümü';
+        filtreKonteyner.appendChild(allBtn);
+
+        categories.forEach((cat) => {
+            const btn = document.createElement('button');
+            btn.className = 'filtre-btn';
+            btn.setAttribute('data-kategori', cat.slug);
+            btn.textContent = cat.name;
+            filtreKonteyner.appendChild(btn);
+        });
+
+        aktifKategori = 'hepsi';
+    }
+
+    function renderProgramlar(programs) {
+        if (!Array.isArray(programs)) return;
+        programDataMap = new Map();
+        kartKonteyner.textContent = '';
+
+        programs.forEach((prg) => {
+            programDataMap.set(String(prg.id), prg);
+
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.setAttribute('data-program-id', String(prg.id));
+            card.setAttribute('data-kategori', prg.category_slug);
+            card.setAttribute('data-detay', prg.detail_text);
+
+            const title = document.createElement('h3');
+            title.textContent = prg.title;
+
+            const desc = document.createElement('p');
+            desc.textContent = prg.description;
+
+            const meta = document.createElement('div');
+            meta.className = 'card-meta';
+            meta.textContent = `${prg.category_name} • ${prg.difficulty} • ${prg.duration_minutes} dk`;
+
+            const actions = document.createElement('div');
+            actions.className = 'kart-aksiyonlar';
+
+            const addBtn = document.createElement('button');
+            addBtn.className = 'ekle-btn';
+            addBtn.type = 'button';
+            addBtn.textContent = '+ Programıma Ekle';
+
+            const detailBtn = document.createElement('button');
+            detailBtn.className = 'detay-btn';
+            detailBtn.type = 'button';
+            detailBtn.textContent = 'Detaylar';
+
+            actions.append(addBtn, detailBtn);
+            card.append(title, desc, meta, actions);
+            kartKonteyner.appendChild(card);
+        });
+
+        sayaciGuncelle();
+        kartlariFiltrele();
+    }
+
+    function renderBeslenme(items) {
+        if (!nutritionCardsEl || !Array.isArray(items)) return;
+        nutritionCardsEl.textContent = '';
+
+        items.forEach((item) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+
+            const title = document.createElement('h3');
+            title.textContent = item.title;
+
+            const summary = document.createElement('p');
+            summary.textContent = item.summary;
+
+            const meta = document.createElement('div');
+            meta.className = 'nutrition-meta';
+
+            [item.category_tag, item.calories_info, item.protein_info].forEach((tagText) => {
+                if (!tagText) return;
+                const tag = document.createElement('span');
+                tag.className = 'nutrition-tag';
+                tag.textContent = tagText;
+                meta.appendChild(tag);
+            });
+
+            const tip = document.createElement('p');
+            tip.className = 'nutrition-tip';
+            tip.textContent = item.tips;
+
+            card.append(title, summary, meta, tip);
+            nutritionCardsEl.appendChild(card);
+        });
+    }
+
+    function applySiteContents(contents, settings) {
+        if (settings?.site_title) {
+            document.title = settings.site_title;
         }
-    });
 
-    sonucYokMesaji.classList.toggle("gizli", gorunenKartSayisi > 0);
-}
+        const bannerEl = document.getElementById('siteBanner');
+        if (bannerEl) {
+            const notice = (settings?.maintenance_notice || '').trim();
+            bannerEl.textContent = notice;
+            bannerEl.classList.toggle('gizli', !notice);
+        }
 
-aramaKutusu.addEventListener("input", kartlariFiltrele);
+        if (!contents) return;
 
-filtreButonlari.forEach(buton => {
-    buton.addEventListener("click", () => {
-        filtreButonlari.forEach(btn => btn.classList.remove("aktif"));
-        buton.classList.add("aktif");
-        aktifKategori = buton.getAttribute("data-kategori");
+        if (contents.hero) {
+            document.getElementById('heroTitle').textContent = contents.hero.title;
+            document.getElementById('heroSubtitle').textContent = contents.hero.body;
+            if (contents.hero.ctaText) {
+                document.getElementById('heroCta').textContent = contents.hero.ctaText;
+            }
+        }
+        if (contents.workouts_intro) {
+            document.getElementById('workoutsHeading').textContent = contents.workouts_intro.title;
+        }
+        if (contents.nutrition_intro) {
+            document.getElementById('nutritionHeading').textContent = contents.nutrition_intro.title;
+            document.getElementById('nutritionIntro').textContent = contents.nutrition_intro.body;
+        }
+        if (contents.contact_intro) {
+            document.getElementById('contactHeading').textContent = contents.contact_intro.title;
+            if (contents.contact_intro.ctaText) {
+                document.getElementById('contactSubmitBtn').textContent = contents.contact_intro.ctaText;
+            }
+        }
+        if (contents.footer) {
+            document.getElementById('footerText').textContent = contents.footer.body;
+        }
+    }
+
+    async function loadPublicSiteData() {
+        try {
+            const res = await fetch('/api/public/home');
+            if (!res.ok) return;
+            const data = await res.json();
+            applySiteContents(data.contents, data.settings);
+            renderKategoriler(data.categories);
+            renderProgramlar(data.programs);
+            renderBeslenme(data.nutrition);
+        } catch {
+            // Statik HTML fallback korunur
+        }
+    }
+
+    aramaKutusu.addEventListener('input', kartlariFiltrele);
+
+    filtreKonteyner.addEventListener('click', (e) => {
+        const buton = e.target.closest('.filtre-btn');
+        if (!buton) return;
+        filtreKonteyner.querySelectorAll('.filtre-btn').forEach((btn) => btn.classList.remove('aktif'));
+        buton.classList.add('aktif');
+        aktifKategori = buton.getAttribute('data-kategori') || 'hepsi';
         kartlariFiltrele();
     });
-});
 
-// Kullanıcı Etkileşimi: Programıma Ekle Sayacı ve Detay Modalı
-const ekleButonlari = document.querySelectorAll(".ekle-btn");
-const detayButonlari = document.querySelectorAll(".detay-btn");
-const secilenSayisiEl = document.getElementById("secilenSayisi");
-const sifirlaBtn = document.getElementById("sifirlaBtn");
-
-const modal = document.getElementById("detayModal");
-const modalBaslik = document.getElementById("modalBaslik");
-const modalIcerik = document.getElementById("modalIcerik");
-const modalKapat = document.getElementById("modalKapat");
-
-function sayaciGuncelle() {
-    const seciliSayisi = document.querySelectorAll(".ekle-btn.secildi").length;
-    secilenSayisiEl.textContent = seciliSayisi;
-}
-
-ekleButonlari.forEach(btn => {
-    btn.addEventListener("click", () => {
-        btn.classList.toggle("secildi");
-        if (btn.classList.contains("secildi")) {
-            btn.textContent = "Programda ✓";
-        } else {
-            btn.textContent = "+ Programıma Ekle";
+    kartKonteyner.addEventListener('click', (e) => {
+        const ekleBtn = e.target.closest('.ekle-btn');
+        if (ekleBtn) {
+            const kart = ekleBtn.closest('.card');
+            const anahtar = kartAnahtari(kart);
+            if (seciliProgramAnahtarlari.has(anahtar)) {
+                seciliProgramAnahtarlari.delete(anahtar);
+            } else {
+                seciliProgramAnahtarlari.add(anahtar);
+            }
+            sayaciGuncelle();
+            return;
         }
+
+        const detayBtn = e.target.closest('.detay-btn');
+        if (detayBtn) {
+            const kart = detayBtn.closest('.card');
+            const prgId = kart.getAttribute('data-program-id');
+            const prg = prgId ? programDataMap.get(prgId) : null;
+
+            modalBaslik.textContent = kart.querySelector('h3')?.textContent || '';
+            modalIcerik.textContent = kart.getAttribute('data-detay') || '';
+            modalEgzersizListesi.textContent = '';
+
+            if (prg && Array.isArray(prg.exercises) && prg.exercises.length > 0) {
+                prg.exercises.forEach((ex) => {
+                    const li = document.createElement('li');
+                    const strong = document.createElement('strong');
+                    strong.textContent = `${ex.name}: `;
+                    li.append(strong, document.createTextNode(`${ex.setsReps} (${ex.equipment})`));
+                    modalEgzersizListesi.appendChild(li);
+                });
+                modalEgzersizListesi.classList.remove('gizli');
+            } else {
+                modalEgzersizListesi.classList.add('gizli');
+            }
+
+            modal.classList.remove('gizli');
+        }
+    });
+
+    sifirlaBtn.addEventListener('click', () => {
+        seciliProgramAnahtarlari.clear();
         sayaciGuncelle();
     });
-});
 
-sifirlaBtn.addEventListener("click", () => {
-    ekleButonlari.forEach(btn => {
-        btn.classList.remove("secildi");
-        btn.textContent = "+ Programıma Ekle";
+    function kapatModal() {
+        modal.classList.add('gizli');
+    }
+
+    modalKapat.addEventListener('click', kapatModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) kapatModal();
     });
-    sayaciGuncelle();
-});
-
-detayButonlari.forEach(btn => {
-    btn.addEventListener("click", () => {
-        const kart = btn.closest(".card");
-        modalBaslik.textContent = kart.querySelector("h3").textContent;
-        modalIcerik.textContent = kart.getAttribute("data-detay");
-        modal.classList.remove("gizli");
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('gizli')) {
+            kapatModal();
+        }
     });
-});
 
-modalKapat.addEventListener("click", () => modal.classList.add("gizli"));
-modal.addEventListener("click", (e) => {
-    if (e.target === modal) modal.classList.add("gizli");
-});
+    iletisimFormu.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        iletisimDurum.className = 'form-durum gizli';
+
+        const isim = document.getElementById('isim').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const mesaj = document.getElementById('mesaj').value.trim();
+
+        try {
+            const response = await fetch('/api/public/contact', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ isim, email, mesaj })
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || 'Mesaj gönderilemedi.');
+            }
+            iletisimDurum.textContent = data.message;
+            iletisimDurum.className = 'form-durum basarili';
+            iletisimFormu.reset();
+        } catch (err) {
+            iletisimDurum.textContent = err.message;
+            iletisimDurum.className = 'form-durum hata';
+        }
+    });
+
+    loadPublicSiteData();
+})();

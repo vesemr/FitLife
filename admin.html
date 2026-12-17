@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitLife - Yönetim Paneli</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+    <!-- Bildirim Alanı -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <!-- Giriş & İlk Kurulum Ekranı -->
+    <div id="authScreen" class="auth-screen">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <h1>FIT<span>LIFE</span></h1>
+                <span class="badge-admin">YÖNETİM PANELİ</span>
+            </div>
+
+            <!-- İlk Kurulum Formu (Sadece veritabanında yönetici yoksa gösterilir) -->
+            <form id="setupForm" class="auth-form gizli" novalidate>
+                <h2>İlk Yönetici Kurulumu</h2>
+                <p class="auth-subtitle">Sistemde henüz yönetici hesabı yok. İlk yönetici hesabını oluşturun.</p>
+                <div id="setupError" class="form-error gizli"></div>
+
+                <label for="setupUsername">Kullanıcı Adı</label>
+                <input type="text" id="setupUsername" placeholder="Örn: admin_kullanici" required minlength="3" maxlength="40">
+
+                <label for="setupFullName">Ad Soyad</label>
+                <input type="text" id="setupFullName" placeholder="Adınız Soyadınız" required minlength="2" maxlength="80">
+
+                <label for="setupEmail">E-posta</label>
+                <input type="email" id="setupEmail" placeholder="ornek@fitlife.local" required>
+
+                <label for="setupPassword">Şifre (En az 8 karakter, harf + rakam)</label>
+                <input type="password" id="setupPassword" placeholder="Güçlü bir şifre belirleyin" required minlength="8">
+
+                <button type="submit" class="btn-primary">Yönetici Hesabı Oluştur ve Başla</button>
+                <a href="/" class="auth-back-link">← FitLife Ana Sitesine Dön</a>
+            </form>
+
+            <!-- Normal Giriş Formu -->
+            <form id="loginForm" class="auth-form gizli" novalidate>
+                <h2>Yönetici Girişi</h2>
+                <p class="auth-subtitle">İçerik ve programları yönetmek için oturum açın.</p>
+                <div id="loginError" class="form-error gizli"></div>
+
+                <label for="loginIdentifier">Kullanıcı Adı veya E-posta</label>
+                <input type="text" id="loginIdentifier" placeholder="Kullanıcı adı veya e-posta" autocomplete="username" required>
+
+                <label for="loginPassword">Şifre</label>
+                <input type="password" id="loginPassword" placeholder="Şifreniz" autocomplete="current-password" required>
+
+                <button type="submit" class="btn-primary">Giriş Yap</button>
+                <a href="/" class="auth-back-link">← FitLife Ana Sitesine Dön</a>
+            </form>
+        </div>
+    </div>
+
+    <!-- Ana Admin Çalışma Alanı -->
+    <div id="adminApp" class="admin-layout gizli">
+        <div id="sidebarBackdrop" class="sidebar-backdrop gizli"></div>
+
+        <!-- Sol Dikey Navigasyon -->
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <h1>FIT<span>LIFE</span></h1>
+                    <span class="badge-admin">ADMIN</span>
+                </div>
+                <button id="closeSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Menüyü Kapat">&times;</button>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Yönetim Menüsü">
+                <button class="nav-item aktif" data-section="dashboard" type="button">Genel Bakış</button>
+                <button class="nav-item" data-section="exercises" type="button">Egzersiz Yönetimi</button>
+                <button class="nav-item" data-section="programs" type="button">Antrenman Programları</button>
+                <button class="nav-item" data-section="nutrition" type="button">Beslenme Yönetimi</button>
+                <button class="nav-item" data-section="categories" type="button">Kategori Yönetimi</button>
+                <button class="nav-item" data-section="contents" type="button">İçerik Yönetimi</button>
+                <button class="nav-item" data-section="messages" type="button">
+                    Gelen Mesajlar <span id="unreadBadge" class="nav-badge gizli">0</span>
+                </button>
+                <button class="nav-item" data-section="users" type="button">Kullanıcı Yönetimi</button>
+                <button class="nav-item" data-section="settings" type="button">Admin Ayarları</button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="/" class="btn-secondary full-width">Ana Siteye Dön</a>
+                <button id="logoutBtn" class="btn-danger full-width" type="button">Oturumu Kapat</button>
+            </div>
+        </aside>
+
+        <!-- Sağ Ana İçerik -->
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button id="mobileMenuBtn" class="icon-btn mobile-only" type="button" aria-label="Menüyü Aç">&#9776;</button>
+                    <h2 id="pageTitle">Genel Bakış</h2>
+                </div>
+                <div class="topbar-right">
+                    <span id="adminUserBadge" class="user-pill">Yönetici</span>
+                    <a href="/" class="btn-outline-sm">Siteyi Gör</a>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <!-- DASHBOARD BÖLÜMÜ -->
+                <section id="dashboardView" class="view-panel">
+                    <div id="statCardsGrid" class="stats-grid"></div>
+
+                    <div class="charts-grid">
+                        <div class="panel-box">
+                            <div class="panel-header">
+                                <h3>Kategoriye Göre Program ve Egzersiz Dağılımı</h3>
+                            </div>
+                            <div id="categoryChartContainer" class="chart-container"></div>
+                        </div>
+
+                        <div class="panel-box">
+                            <div class="panel-header">
+                                <h3>Egzersiz Zorluk Seviyesi Dağılımı</h3>
+                            </div>
+                            <div id="difficultyChartContainer" class="chart-container"></div>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="panel-box">
+                            <div class="panel-header">
+                                <h3>Son Eklenen İçerikler</h3>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Tür</th>
+                                            <th>Kod</th>
+                                            <th>Başlık</th>
+                                            <th>Tarih</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentItemsBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="panel-box">
+                            <div class="panel-header">
+                                <h3>Son Sistem İşlemleri (Audit Log)</h3>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>İşlem</th>
+                                            <th>Modül</th>
+                                            <th>Kullanıcı</th>
+                                            <th>Detay</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentLogsBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CRUD TABLO BÖLÜMÜ -->
+                <section id="crudView" class="view-panel gizli">
+                    <div class="panel-box">
+                        <div class="crud-toolbar">
+                            <div class="toolbar-filters">
+                                <input type="text" id="crudSearch" placeholder="Ara...">
+                                <select id="crudFilter" class="gizli" aria-label="Filtre"></select>
+                            </div>
+                            <button id="crudCreateBtn" class="btn-primary" type="button">+ Yeni Kayıt Ekle</button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead id="crudTableHead"></thead>
+                                <tbody id="crudTableBody"></tbody>
+                            </table>
+                        </div>
+
+                        <p id="crudEmptyState" class="empty-state gizli">Kayıt bulunamadı.</p>
+
+                        <div class="pagination-bar">
+                            <span id="paginationInfo">0 kayıt</span>
+                            <div class="pagination-controls">
+                                <button id="prevPageBtn" class="btn-outline-sm" type="button">Önceki</button>
+                                <span id="pageIndicator">1 / 1</span>
+                                <button id="nextPageBtn" class="btn-outline-sm" type="button">Sonraki</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- AYARLAR VE YEDEKLEME BÖLÜMÜ -->
+                <section id="settingsView" class="view-panel gizli">
+                    <div class="charts-grid">
+                        <div class="panel-box">
+                            <div class="panel-header">
+                                <h3>Genel Site Ayarları</h3>
+                            </div>
+                            <form id="settingsForm" class="stacked-form" novalidate>
+                                <label for="settingSiteTitle">Site Başlığı</label>
+                                <input type="text" id="settingSiteTitle" required>
+
+                                <label for="settingContactEmail">Yönetici İletişim E-postası</label>
+                                <input type="email" id="settingContactEmail" required>
+
+                                <label for="settingMaintenanceNotice">Duyuru / Bakım Mesajı (Boş bırakılırsa gizlenir)</label>
+                                <textarea id="settingMaintenanceNotice" rows="3" placeholder="Örn: Yeni yıl programlarımız yayında!"></textarea>
+
+                                <label for="settingAllowContact">İletişim Formu Durumu</label>
+                                <select id="settingAllowContact">
+                                    <option value="true">Açık (Mesaj kabul et)</option>
+                                    <option value="false">Kapalı</option>
+                                </select>
+
+                                <button type="submit" class="btn-primary">Ayarları Kaydet</button>
+                            </form>
+                        </div>
+
+                        <div class="panel-box">
+                            <div class="panel-header">
+                                <h3>Şifre Güncelleme</h3>
+                            </div>
+                            <form id="passwordForm" class="stacked-form" novalidate>
+                                <label for="currentPassword">Mevcut Şifre</label>
+                                <input type="password" id="currentPassword" required autocomplete="current-password">
+
+                                <label for="newPassword">Yeni Şifre (En az 8 karakter, harf + rakam)</label>
+                                <input type="password" id="newPassword" required minlength="8" autocomplete="new-password">
+
+                                <label for="confirmNewPassword">Yeni Şifre (Tekrar)</label>
+                                <input type="password" id="confirmNewPassword" required minlength="8" autocomplete="new-password">
+
+                                <button type="submit" class="btn-primary">Şifreyi Güncelle</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="panel-box mt-20">
+                        <div class="panel-header space-between">
+                            <h3>SQLite Veritabanı Yedekleme ve Geri Yükleme</h3>
+                            <div class="backup-actions-bar">
+                                <input type="file" id="restoreFileInput" accept=".db" aria-label="Yedek dosyası seç (.db)">
+                                <button id="restoreUploadBtn" class="btn-secondary" type="button">Dosyadan Geri Yükle</button>
+                                <button id="createBackupBtn" class="btn-primary" type="button">Şimdi Yedek Al</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Yedek Dosyası</th>
+                                        <th>Boyut</th>
+                                        <th>Oluşturulma Tarihi</th>
+                                        <th>İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="backupsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- CRUD Oluşturma / Düzenleme Modalı -->
+    <div id="crudModal" class="modal gizli" role="dialog" aria-modal="true" aria-labelledby="crudModalTitle">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="crudModalTitle">Kayıt</h3>
+                <button id="crudModalClose" class="icon-btn" type="button" aria-label="Kapat">&times;</button>
+            </div>
+            <form id="crudForm" class="stacked-form" novalidate>
+                <div id="crudFormError" class="form-error gizli"></div>
+                <div id="crudFormFields" class="form-fields-grid"></div>
+                <div class="modal-actions">
+                    <button id="crudCancelBtn" class="btn-secondary" type="button">İptal</button>
+                    <button id="crudSubmitBtn" class="btn-primary" type="submit">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Silme Onay Modalı -->
+    <div id="confirmModal" class="modal gizli" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-header">
+                <h3 id="confirmModalTitle">Silme Onayı</h3>
+                <button id="confirmCloseBtn" class="icon-btn" type="button" aria-label="Kapat">&times;</button>
+            </div>
+            <p id="confirmMessage" class="confirm-text">Bu kaydı silmek istediğinizden emin misiniz?</p>
+            <div class="modal-actions">
+                <button id="confirmCancelBtn" class="btn-secondary" type="button">Vazgeç</button>
+                <button id="confirmDeleteBtn" class="btn-danger" type="button">Evet, Sil</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

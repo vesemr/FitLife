@@ -284,10 +284,89 @@ button:hover {
     font-size: 24px;
     cursor: pointer;
     color: #aaa;
+    background: transparent;
+    border: none;
+    padding: 0 6px;
 }
 
 .kapat-btn:hover {
     color: white;
+    background: transparent;
+}
+
+.modal-egzersizler {
+    list-style: none;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #353535;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.modal-egzersizler li {
+    background-color: #1b1b1b;
+    border: 1px solid #333;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 13px;
+    color: #ddd;
+}
+
+.modal-egzersizler strong {
+    color: #39d353;
+}
+
+.site-banner {
+    background-color: #1f2e22;
+    color: #d8f8de;
+    border-bottom: 1px solid #39d353;
+    text-align: center;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.section-intro {
+    max-width: 720px;
+    margin: 0 auto 30px auto;
+    color: #ccc;
+    line-height: 1.6;
+}
+
+.nutrition-cards .card {
+    text-align: left;
+}
+
+.nutrition-meta {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.nutrition-tag {
+    background-color: #1f2e22;
+    border: 1px solid #39d353;
+    color: #39d353;
+    padding: 4px 10px;
+    border-radius: 14px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.nutrition-tip {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #aaa;
+}
+
+.card-meta {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #9ed9a8;
+    font-weight: bold;
 }
 
 /* İletişim Formu */
@@ -301,7 +380,7 @@ form {
 
 input, textarea {
     padding: 15px;
-    border: none;
+    border: 1px solid transparent;
     border-radius: 5px;
     background-color: #222;
     color: white;
@@ -311,6 +390,25 @@ input, textarea {
 
 input:focus, textarea:focus {
     border: 1px solid #39d353;
+}
+
+.form-durum {
+    padding: 10px 14px;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.form-durum.basarili {
+    background-color: #1f2e22;
+    border: 1px solid #39d353;
+    color: #9ef0ad;
+}
+
+.form-durum.hata {
+    background-color: #331c1c;
+    border: 1px solid #ff5555;
+    color: #ff9c9c;
 }
 
 textarea {
@@ -324,6 +422,21 @@ footer {
     text-align: center;
     padding: 25px;
     color: #777;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.footer-admin-link {
+    color: #777;
+    font-size: 12px;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer-admin-link:hover {
+    color: #39d353;
 }
 
 /* Mobil Cihazlar İçin Uyumluluk */

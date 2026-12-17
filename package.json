@@ -1,0 +1,15 @@
+{
+  "name": "fitlife",
+  "version": "2.0.0",
+  "description": "FitLife - Fitness Rehberi ve Yönetim Paneli",
+  "main": "server/app.js",
+  "scripts": {
+    "start": "node server/app.js",
+    "dev": "node --watch server/app.js",
+    "create-admin": "node server/scripts/create-admin.js",
+    "test": "node --test server/tests/*.test.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
