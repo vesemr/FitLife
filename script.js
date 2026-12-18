@@ -187,16 +187,31 @@
             }
         }
         if (contents.workouts_intro) {
-            document.getElementById('workoutsHeading').textContent = contents.workouts_intro.title;
+            const workoutsHeading = document.getElementById('workoutsHeading');
+            const workoutsIntro = document.getElementById('workoutsIntro');
+            if (workoutsHeading) workoutsHeading.textContent = contents.workouts_intro.title;
+            if (workoutsIntro) {
+                const bodyText = (contents.workouts_intro.body || '').trim();
+                workoutsIntro.textContent = bodyText;
+                workoutsIntro.classList.toggle('gizli', !bodyText);
+            }
         }
         if (contents.nutrition_intro) {
             document.getElementById('nutritionHeading').textContent = contents.nutrition_intro.title;
             document.getElementById('nutritionIntro').textContent = contents.nutrition_intro.body;
         }
         if (contents.contact_intro) {
-            document.getElementById('contactHeading').textContent = contents.contact_intro.title;
-            if (contents.contact_intro.ctaText) {
-                document.getElementById('contactSubmitBtn').textContent = contents.contact_intro.ctaText;
+            const contactHeading = document.getElementById('contactHeading');
+            const contactIntro = document.getElementById('contactIntro');
+            const contactSubmitBtn = document.getElementById('contactSubmitBtn');
+            if (contactHeading) contactHeading.textContent = contents.contact_intro.title;
+            if (contactIntro) {
+                const bodyText = (contents.contact_intro.body || '').trim();
+                contactIntro.textContent = bodyText;
+                contactIntro.classList.toggle('gizli', !bodyText);
+            }
+            if (contactSubmitBtn && contents.contact_intro.ctaText) {
+                contactSubmitBtn.textContent = contents.contact_intro.ctaText;
             }
         }
         if (contents.footer) {
@@ -266,7 +281,9 @@
                 modalEgzersizListesi.classList.add('gizli');
             }
 
+            modalEgzersizListesi.scrollTop = 0;
             modal.classList.remove('gizli');
+            document.body.classList.add('modal-acik');
         }
     });
 
@@ -277,6 +294,7 @@
 
     function kapatModal() {
         modal.classList.add('gizli');
+        document.body.classList.remove('modal-acik');
     }
 
     modalKapat.addEventListener('click', kapatModal);

@@ -447,4 +447,96 @@ describe('FitLife Backend, Security & Admin Integration Tests', () => {
             fs.rmSync(renderDir, { recursive: true, force: true });
         }
     });
+
+    it('13. Turkish case-insensitive search (İ/I/ı/i/Ğ/Ş/Ç/Ö/Ü) and workouts_intro/contact_intro body sync work', async () => {
+        const loginRes = await request('/api/auth/login', {
+            method: 'POST',
+            body: { identifier: 'admin1', password: 'StrongPass123' }
+        });
+        assert.equal(loginRes.status, 200);
+        const cookie = loginRes.setCookie.split(';')[0];
+        const adminHeaders = { 'X-Requested-With': 'FitLifeAdmin' };
+
+        // Category Turkish search: "üst vücut" vs "ÜST VÜCUT", "ışık" / "IŞIK", "ğ", "ç", "ö"
+        const trCat = await request('/api/admin/categories', {
+            method: 'POST',
+            cookie,
+            headers: adminHeaders,
+            body: { name: 'Işık & Çeviklik', description: 'Şınav, Öğle koşusu ve Üst denge', display_order: 10 }
+        });
+        assert.equal(trCat.status, 201);
+
+        const catSearch1 = await request(`/api/admin/categories?search=${encodeURIComponent('ÜST VÜCUT')}`, { cookie });
+        assert.ok(catSearch1.data.items.some((c) => c.slug === 'ust-vucut'));
+
+        const catSearch2 = await request(`/api/admin/categories?search=${encodeURIComponent('ışık')}`, { cookie });
+        assert.ok(catSearch2.data.items.some((c) => c.id === trCat.data.id));
+
+        const catSearch3 = await request(`/api/admin/categories?search=${encodeURIComponent('ŞINAV, ÖĞLE')}`, { cookie });
+        assert.ok(catSearch3.data.items.some((c) => c.id === trCat.data.id));
+
+        // Exercise Turkish search: "GÖĞÜS" -> matches "Göğüs"
+        const exSearch = await request(`/api/admin/exercises?search=${encodeURIComponent('GÖĞÜS')}`, { cookie });
+        assert.ok(exSearch.data.items.some((e) => e.muscle_group.includes('Göğüs')));
+
+        // Program Turkish search: "SIRT" -> matches "Sırt Antrenmanı", "İLERİ" / "ÖN KOL" -> matches "Ön Kol"
+        const prgSearchSirt = await request(`/api/admin/programs?search=${encodeURIComponent('sirt')}`, { cookie });
+        assert.equal(prgSearchSirt.data.items.length, 0); // 'ı' and 'i' are distinct in Turkish!
+        const prgSearchSirtTr = await request(`/api/admin/programs?search=${encodeURIComponent('SIRT')}`, { cookie });
+        assert.ok(prgSearchSirtTr.data.items.some((p) => p.title === 'Sırt Antrenmanı'));
+        const prgSearchOnKol = await request(`/api/admin/programs?search=${encodeURIComponent('ön kol')}`, { cookie });
+        assert.ok(prgSearchOnKol.data.items.some((p) => p.title === 'Ön Kol (Biceps)'));
+
+        // Update workouts_intro & contact_intro in Admin Panel and verify public API reflects both title and body
+        const contentsRes = await request('/api/admin/contents', { cookie });
+        const workoutsContent = contentsRes.data.items.find((c) => c.content_key === 'workouts_intro');
+        const contactContent = contentsRes.data.items.find((c) => c.content_key === 'contact_intro');
+        assert.ok(workoutsContent && contactContent);
+
+        const updW = await request(`/api/admin/contents/${workoutsContent.id}`, {
+            method: 'PUT',
+            cookie,
+            headers: adminHeaders,
+            body: { ...workoutsContent, title: 'Yeni Antrenmanlar', body: 'Güncel antrenman açıklaması' }
+        });
+        assert.equal(updW.status, 200);
+
+        const updC = await request(`/api/admin/contents/${contactContent.id}`, {
+            method: 'PUT',
+            cookie,
+            headers: adminHeaders,
+            body: { ...contactContent, title: 'İletişim Merkezi', body: 'Güncel iletişim açıklaması', cta_text: 'Mesajı İlet' }
+        });
+        assert.equal(updC.status, 200);
+
+        const homeRes = await request('/api/public/home');
+        assert.equal(homeRes.status, 200);
+        assert.equal(homeRes.data.contents.workouts_intro.title, 'Yeni Antrenmanlar');
+        assert.equal(homeRes.data.contents.workouts_intro.body, 'Güncel antrenman açıklaması');
+        assert.equal(homeRes.data.contents.contact_intro.title, 'İletişim Merkezi');
+        assert.equal(homeRes.data.contents.contact_intro.body, 'Güncel iletişim açıklaması');
+        assert.equal(homeRes.data.contents.contact_intro.ctaText, 'Mesajı İlet');
+    });
+
+    it('14. Main site HTML/CSS/JS preserve CSP, mobile nav wrap, modal scroll, and dynamic intro bindings', () => {
+        const rootDir = path.resolve(__dirname, '../..');
+        const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+        const css = fs.readFileSync(path.join(rootDir, 'style.css'), 'utf8');
+        const js = fs.readFileSync(path.join(rootDir, 'script.js'), 'utf8');
+
+        assert.ok(html.includes('id="workoutsIntro"'));
+        assert.ok(html.includes('id="contactIntro"'));
+        assert.equal(/\son[a-z]+\s*=|<script(?![^>]*\bsrc=)/i.test(html), false);
+
+        assert.ok(css.includes('body.modal-acik'));
+        assert.ok(css.includes('max-height: 90vh'));
+        assert.ok(css.includes('max-height: 45vh'));
+        assert.ok(css.includes('flex-wrap: wrap'));
+
+        assert.ok(js.includes("getElementById('workoutsIntro')"));
+        assert.ok(js.includes("getElementById('contactIntro')"));
+        assert.ok(js.includes("classList.add('modal-acik')"));
+        assert.ok(js.includes("classList.remove('modal-acik')"));
+        assert.equal(js.includes('innerHTML'), false);
+    });
 });

@@ -23,6 +23,10 @@ const {
     toSlug
 } = require('../validators');
 
+function normalizeTurkish(value) {
+    return String(value ?? '').toLocaleLowerCase('tr-TR').trim();
+}
+
 function executePaginatedQuery(db, {
     selectSql,
     fromSql,
@@ -34,20 +38,39 @@ function executePaginatedQuery(db, {
     page = 1,
     limit = 8
 }) {
-    const conditions = [...whereClauses];
-    const queryParams = [...params];
+    const baseWhereSql = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
+    const trimmedSearch = normalizeTurkish(search);
 
-    if (search && searchColumns.length > 0) {
-        const pattern = `%${search}%`;
-        const likes = searchColumns.map((col) => `lower(${col}) LIKE lower(?)`).join(' OR ');
-        conditions.push(`(${likes})`);
-        for (let i = 0; i < searchColumns.length; i++) {
-            queryParams.push(pattern);
-        }
+    if (trimmedSearch && searchColumns.length > 0) {
+        const allRows = db.prepare(`
+            ${selectSql}
+            ${fromSql}
+            ${baseWhereSql}
+            ORDER BY ${orderBy}
+        `).all(...params);
+
+        const fieldKeys = searchColumns.map((col) => (col.includes('.') ? col.split('.')[1] : col));
+        const filtered = allRows.filter((row) =>
+            fieldKeys.some((key) => normalizeTurkish(row[key]).includes(trimmedSearch))
+        );
+
+        const total = filtered.length;
+        const totalPages = Math.max(1, Math.ceil(total / limit));
+        const safePage = Math.min(page, totalPages);
+        const offset = (safePage - 1) * limit;
+
+        return {
+            items: filtered.slice(offset, offset + limit),
+            pagination: {
+                page: safePage,
+                limit,
+                total,
+                totalPages
+            }
+        };
     }
 
-    const whereSql = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-    const totalRow = db.prepare(`SELECT COUNT(*) AS total ${fromSql} ${whereSql}`).get(...queryParams);
+    const totalRow = db.prepare(`SELECT COUNT(*) AS total ${fromSql} ${baseWhereSql}`).get(...params);
     const total = Number(totalRow.total);
     const totalPages = Math.max(1, Math.ceil(total / limit));
     const safePage = Math.min(page, totalPages);
@@ -56,10 +79,10 @@ function executePaginatedQuery(db, {
     const items = db.prepare(`
         ${selectSql}
         ${fromSql}
-        ${whereSql}
+        ${baseWhereSql}
         ORDER BY ${orderBy}
         LIMIT ? OFFSET ?
-    `).all(...queryParams, limit, offset);
+    `).all(...params, limit, offset);
 
     return {
         items,
