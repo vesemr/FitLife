@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: fitlife
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    disk:
+      name: fitlife-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FITLIFE_DB_PATH
+        value: /var/data/fitlife.db
+      - key: FITLIFE_BACKUP_DIR
+        value: /var/data/backups
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ALLOW_WEB_SETUP
+        value: "false"
+      - key: FITLIFE_ADMIN_USER
+        sync: false
+      - key: FITLIFE_ADMIN_NAME
+        sync: false
+      - key: FITLIFE_ADMIN_EMAIL
+        sync: false
+      - key: FITLIFE_ADMIN_PASS
+        sync: false

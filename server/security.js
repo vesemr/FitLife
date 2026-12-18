@@ -30,6 +30,10 @@ function validatePasswordStrength(password) {
 }
 
 function hashToken(rawToken) {
+    const secret = process.env.SESSION_SECRET;
+    if (secret && secret.length > 0) {
+        return crypto.createHmac('sha256', secret).update(String(rawToken)).digest('hex');
+    }
     return crypto.createHash('sha256').update(String(rawToken)).digest('hex');
 }
 
@@ -61,7 +65,7 @@ function parseCookies(req) {
     return cookies;
 }
 
-function buildSessionCookie(token, maxAgeSeconds) {
+function buildSessionCookie(token, maxAgeSeconds, req = null) {
     const parts = [
         `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
         'HttpOnly',
@@ -71,7 +75,9 @@ function buildSessionCookie(token, maxAgeSeconds) {
     if (typeof maxAgeSeconds === 'number') {
         parts.push(`Max-Age=${Math.max(0, Math.floor(maxAgeSeconds))}`);
     }
-    if (process.env.NODE_ENV === 'production') {
+    const forwardedProto = req && req.headers ? String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() : '';
+    const isHttps = Boolean((req && req.secure) || forwardedProto === 'https');
+    if (isHttps || process.env.NODE_ENV === 'production') {
         parts.push('Secure');
     }
     return parts.join('; ');
@@ -122,7 +128,7 @@ function csrfProtection(req, res, next) {
         return next();
     }
 
-    const host = req.headers.host;
+    const host = (typeof req.get === 'function' ? req.get('host') : null) || req.headers.host;
     const origin = req.headers.origin;
     if (origin && host) {
         try {

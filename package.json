@@ -3,6 +3,9 @@
   "version": "2.0.0",
   "description": "FitLife - Fitness Rehberi ve Yönetim Paneli",
   "main": "server/app.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
   "scripts": {
     "start": "node server/app.js",
     "dev": "node --watch server/app.js",

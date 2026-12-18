@@ -43,17 +43,18 @@ FitLife/
 ├── admin.js                      # Admin Paneli CRUD, grafik, ayar ve yedekleme mantığı
 ├── package.json                  # Bağımlılıklar ve npm scriptleri
 ├── package-lock.json             # Kilitli bağımlılık sürümleri
+├── render.yaml                   # Render Blueprint (Starter + Persistent Disk) yapılandırması
 ├── README.md                     # Proje dokümantasyonu
 ├── # AI_LOG.md                   # Geliştirme ve karar günlüğü
 ├── data/                         # (Çalışma anında oluşur, .gitignore ile hariç tutulur)
-│   └── fitlife.db                # SQLite veritabanı
+│   ├── fitlife.db                # SQLite veritabanı
+│   └── backups/                  # (Varsayılan yerel .db yedek dizini)
 └── server/
-    ├── app.js                    # Express sunucu yapılandırması ve güvenli statik sunum
+    ├── app.js                    # Express sunucu yapılandırması, /health ve güvenli statik sunum
     ├── db.js                     # SQLite şema, seed, yedekleme ve doğrulamalı geri yükleme
-    ├── security.js               # Hash, token, çerez, CSP, CSRF ve rate limiting
+    ├── security.js               # Hash, HMAC/token, çerez, CSP, CSRF ve rate limiting
     ├── middleware.js             # Oturum bağlama, admin yetkilendirme ve audit log
     ├── validators.js             # Girdi doğrulama, slug ve sayfalama yardımcıları
-    ├── backups/                  # (Oluşturulan/otomatik alınan .db yedekleri)
     ├── routes/
     │   ├── auth.js               # Kurulum, giriş, çıkış ve şifre güncelleme rotaları
     │   ├── public.js             # Ana site veri ve iletişim formu rotaları
@@ -173,7 +174,7 @@ Güvenlik gereği kaynak kodda sabitlenmiş hiçbir yönetici kullanıcı adı v
 
 ## 9. Veritabanı Yedekleme ve Geri Yükleme
 
-1. **Yedek Alma:** *Admin Ayarları > SQLite Veritabanı Yedekleme ve Geri Yükleme* bölümünden **Şimdi Yedek Al** butonuna basın. `VACUUM INTO` komutu ile `server/backups/fitlife-backup-<tarih>.db` oluşturulur.
+1. **Yedek Alma:** *Admin Ayarları > SQLite Veritabanı Yedekleme ve Geri Yükleme* bölümünden **Şimdi Yedek Al** butonuna basın. `VACUUM INTO` komutu ile `FITLIFE_BACKUP_DIR` içinde (yerelde `data/backups/`, Render'da `/var/data/backups/`) `fitlife-backup-<tarih>.db` oluşturulur.
 2. **Yedek İndirme:** Yedek tablosundaki **İndir** butonuyla `.db` dosyasını bilgisayarınıza indirebilirsiniz.
 3. **Geri Yükleme:** Tablodaki **Geri Yükle** butonunu veya **Dosyadan Geri Yükle** (`.db` yükleme) aracını kullanın.
    * İşlem öncesi onay penceresi açılır.
@@ -195,3 +196,41 @@ npm test
 * **`403 CSRF güvenlik başlığı eksik` hatası:** `/api/admin/*` uç noktalarına doğrudan araçla istek atarken `X-Requested-With: FitLifeAdmin` başlığını ve geçerli oturum çerezini ekleyin.
 * **Kategori silinemiyor (`409 Conflict`):** Kategoriye bağlı antrenman programı veya egzersiz varken silme engellenir; önce bağlı kayıtları taşıyın veya silin.
 * **Port `3000` kullanımda (`EADDRINUSE`):** Çalışan eski Node sunucusunu durdurun veya `PORT=3001 npm start` şeklinde farklı bir port verin.
+
+---
+
+## 11. Render Üzerinde Canlıya Alma (Deployment) Rehberi
+
+FitLife veritabanı olarak **SQLite** kullandığı için verilerin ve yedeklerin deploy/restart sonrası silinmemesi adına **Render Persistent Disk** gereklidir.
+
+> [!IMPORTANT]
+> **Render Ücretsiz Plan Uyarısı:** Render'ın ücretsiz (`Free`) Web Service planı kalıcı disk desteklemez ve geçici (ephemeral) dosya sistemi kullanır. Ücretsiz planda her yeniden başlatma, yeni deploy veya 15 dakika hareketsizlik sonrası uyku/uyanma döngüsünde SQLite veritabanı sıfırlanır. Kalıcı SQLite için **Starter Web Service (\$7/ay) + 1 GB Persistent Disk (\$0.25/GB/ay)** gereklidir.
+
+### Render Blueprint veya Manuel Web Service Ayarları
+Proje kökündeki [render.yaml](render.yaml) dosyası gerekli yapılandırmayı içerir:
+* **Runtime:** `Node` (`package.json` `engines.node >= 22.5.0`)
+* **Build Command:** `npm install`
+* **Start Command:** `npm start`
+* **Health Check Path:** `/health`
+* **Persistent Disk:**
+  * **Name:** `fitlife-data`
+  * **Mount Path:** `/var/data`
+  * **Size:** `1 GB`
+
+### Render Ortam Değişkenleri (Environment Variables)
+| Değişken | Değer / Açıklama |
+| :--- | :--- |
+| `NODE_ENV` | `production` (HTTPS `Secure` çerezleri etkinleştirir) |
+| `FITLIFE_DB_PATH` | `/var/data/fitlife.db` |
+| `FITLIFE_BACKUP_DIR` | `/var/data/backups` |
+| `SESSION_SECRET` | Render üzerinden üretilen rastgele 32+ karakterlik gizli anahtar (`generateValue: true`) |
+| `ALLOW_WEB_SETUP` | `false` (Canlıda yetkisiz web kurulumunu kapatır) |
+| `FITLIFE_ADMIN_USER` | İlk yönetici kullanıcı adı (3–40 karakter) |
+| `FITLIFE_ADMIN_NAME` | Yönetici ad soyadı |
+| `FITLIFE_ADMIN_EMAIL` | Yönetici e-posta adresi |
+| `FITLIFE_ADMIN_PASS` | Güçlü yönetici parolası (min 8 karakter, en az 1 harf + 1 rakam) |
+
+### Dağıtım Sonrası Doğrulama
+1. `https://<uygulama-adiniz>.onrender.com/health` adresinin `{"status":"ok","db":"connected"}` döndürdüğünü kontrol edin.
+2. `https://<uygulama-adiniz>.onrender.com` üzerinden ana sitenin yüklendiğini doğrulayın.
+3. `https://<uygulama-adiniz>.onrender.com/admin.html` adresine giderek `FITLIFE_ADMIN_USER` / `FITLIFE_ADMIN_PASS` ile giriş yapın.

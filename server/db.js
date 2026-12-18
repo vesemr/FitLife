@@ -1,18 +1,30 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
+const { hashPassword, validatePasswordStrength } = require('./security');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DEFAULT_DB_PATH = path.join(ROOT_DIR, 'data', 'fitlife.db');
-const BACKUP_DIR = path.join(__dirname, 'backups');
+
+function resolveDbPath(customPath) {
+    return path.resolve(customPath || process.env.FITLIFE_DB_PATH || process.env.DATABASE_PATH || DEFAULT_DB_PATH);
+}
+
+function resolveBackupDir(dbPath = resolveDbPath(), customBackupDir) {
+    if (customBackupDir) return path.resolve(customBackupDir);
+    if (process.env.FITLIFE_BACKUP_DIR) return path.resolve(process.env.FITLIFE_BACKUP_DIR);
+    return path.join(path.dirname(path.resolve(dbPath)), 'backups');
+}
+
+const BACKUP_DIR = resolveBackupDir();
 
 function nowIso() {
     return new Date().toISOString();
 }
 
-function ensureDirectories(dbPath) {
+function ensureDirectories(dbPath, backupDir) {
     fs.mkdirSync(path.dirname(dbPath), { recursive: true });
-    fs.mkdirSync(BACKUP_DIR, { recursive: true });
+    fs.mkdirSync(backupDir, { recursive: true });
 }
 
 function initializeSchema(db) {
@@ -270,12 +282,51 @@ function seedInitialData(db) {
     }
 }
 
-function createDatabase(dbPath = process.env.FITLIFE_DB_PATH || DEFAULT_DB_PATH) {
-    ensureDirectories(dbPath);
+function seedInitialAdminFromEnv(db) {
+    const adminCount = db.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'admin'").get().count;
+    if (adminCount > 0) return;
+
+    const rawUser = process.env.FITLIFE_ADMIN_USER;
+    const rawEmail = process.env.FITLIFE_ADMIN_EMAIL;
+    const rawPass = process.env.FITLIFE_ADMIN_PASS;
+    if (!rawUser || !rawEmail || !rawPass) return;
+
+    const username = rawUser.toLowerCase().trim();
+    const fullName = (process.env.FITLIFE_ADMIN_NAME || username).trim();
+    const email = rawEmail.toLowerCase().trim();
+
+    if (!/^[a-z0-9_.-]{3,40}$/.test(username)) {
+        throw new Error('FITLIFE_ADMIN_USER geçersiz (3-40 karakter, harf/rakam/._-).');
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        throw new Error('FITLIFE_ADMIN_EMAIL geçersiz e-posta formatı.');
+    }
+    const pwError = validatePasswordStrength(rawPass);
+    if (pwError) {
+        throw new Error(`FITLIFE_ADMIN_PASS zayıf: ${pwError}`);
+    }
+
+    const ts = nowIso();
+    const info = db.prepare(`
+        INSERT INTO users (username, full_name, email, password_hash, role, is_active, created_at, updated_at)
+        VALUES (?, ?, ?, ?, 'admin', 1, ?, ?)
+    `).run(username, fullName, email, hashPassword(rawPass), ts, ts);
+
+    db.prepare(`
+        INSERT INTO audit_logs (user_id, action, entity_type, entity_id, details, created_at)
+        VALUES (?, 'SETUP_ADMIN_ENV', 'users', ?, ?, ?)
+    `).run(Number(info.lastInsertRowid), String(info.lastInsertRowid), `Ortam değişkeni ile ilk yönetici oluşturuldu: ${username}`, ts);
+}
+
+function createDatabase(customDbPath, options = {}) {
+    const dbPath = resolveDbPath(customDbPath);
+    const backupDir = resolveBackupDir(dbPath, options.backupDir);
+    ensureDirectories(dbPath, backupDir);
     const db = new DatabaseSync(dbPath);
     initializeSchema(db);
     seedInitialData(db);
-    return { db, dbPath };
+    seedInitialAdminFromEnv(db);
+    return { db, dbPath, backupDir };
 }
 
 const REQUIRED_TABLES = [
@@ -292,12 +343,12 @@ const REQUIRED_TABLES = [
     'audit_logs'
 ];
 
-function createBackup(db, prefix = 'fitlife-backup') {
-    fs.mkdirSync(BACKUP_DIR, { recursive: true });
+function createBackup(db, prefix = 'fitlife-backup', backupDir = resolveBackupDir()) {
+    fs.mkdirSync(backupDir, { recursive: true });
     const safePrefix = prefix === 'fitlife-pre-restore' ? 'fitlife-pre-restore' : 'fitlife-backup';
     const stamp = new Date().toISOString().replace(/[:.]/g, '-');
     const filename = `${safePrefix}-${stamp}.db`;
-    const targetPath = path.join(BACKUP_DIR, filename);
+    const targetPath = path.join(backupDir, filename);
     const escapedPath = targetPath.replace(/'/g, "''");
     db.exec(`VACUUM INTO '${escapedPath}'`);
     const stat = fs.statSync(targetPath);
@@ -308,12 +359,13 @@ function createBackup(db, prefix = 'fitlife-backup') {
     };
 }
 
-function resolveSafeBackupPath(filename) {
+function resolveSafeBackupPath(filename, backupDir = resolveBackupDir()) {
     if (typeof filename !== 'string') return null;
     if (path.basename(filename) !== filename) return null;
     if (!/^fitlife-(?:backup|pre-restore)-[A-Za-z0-9._-]+\.db$/.test(filename)) return null;
-    const resolved = path.resolve(BACKUP_DIR, filename);
-    if (!resolved.startsWith(path.resolve(BACKUP_DIR) + path.sep)) return null;
+    const baseDir = path.resolve(backupDir);
+    const resolved = path.resolve(baseDir, filename);
+    if (!resolved.startsWith(baseDir + path.sep)) return null;
     return resolved;
 }
 
@@ -357,10 +409,10 @@ function validateSqliteBackupFile(filePath) {
     }
 }
 
-function restoreFromBackupFile(db, sourceFilePath, { currentSessionId = null, currentUserId = null } = {}) {
+function restoreFromBackupFile(db, sourceFilePath, { currentSessionId = null, currentUserId = null, backupDir = resolveBackupDir() } = {}) {
     validateSqliteBackupFile(sourceFilePath);
 
-    const preRestoreBackup = createBackup(db, 'fitlife-pre-restore');
+    const preRestoreBackup = createBackup(db, 'fitlife-pre-restore', backupDir);
     const savedSession = currentSessionId
         ? db.prepare('SELECT * FROM sessions WHERE id = ?').get(currentSessionId)
         : null;
@@ -418,12 +470,12 @@ function restoreFromBackupFile(db, sourceFilePath, { currentSessionId = null, cu
     return { preRestoreBackup };
 }
 
-function listBackups() {
-    fs.mkdirSync(BACKUP_DIR, { recursive: true });
-    return fs.readdirSync(BACKUP_DIR)
-        .filter((f) => f.endsWith('.db') && resolveSafeBackupPath(f) !== null)
+function listBackups(backupDir = resolveBackupDir()) {
+    fs.mkdirSync(backupDir, { recursive: true });
+    return fs.readdirSync(backupDir)
+        .filter((f) => f.endsWith('.db') && resolveSafeBackupPath(f, backupDir) !== null)
         .map((filename) => {
-            const stat = fs.statSync(path.join(BACKUP_DIR, filename));
+            const stat = fs.statSync(path.join(backupDir, filename));
             return {
                 filename,
                 sizeBytes: stat.size,
@@ -440,6 +492,8 @@ module.exports = {
     createDatabase,
     listBackups,
     nowIso,
+    resolveBackupDir,
+    resolveDbPath,
     resolveSafeBackupPath,
     restoreFromBackupFile,
     validateSqliteBackupFile

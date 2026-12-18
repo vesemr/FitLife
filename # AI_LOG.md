@@ -65,3 +65,31 @@
 * Chrome DevTools MCP veya Playwright eklenerek tam görsel E2E tarayıcı testlerinin otomatikleştirilmesi.
 * İstenirse ana site ziyaretçileri için kişisel program kaydetme amaçlı üye girişi/profil modülü eklenmesi.
 * Üretim (production) ortamı için HTTPS ters vekil (Nginx/Caddy) ve `.env` tabanlı ortam yapılandırması tanımlanması.
+
+---
+
+## Tarih: 18.12.2026 (Render Canlı Dağıtım Hazırlığı)
+
+**Amaç:** FitLife projesini mevcut SQLite mimarisini, Admin Panelini ve tasarımını koruyarak Render üzerinde canlıya alınmaya hazır hale getirmek (bu aşamada canlı dağıtım ve GitHub `push` işlemi yapılmamıştır).
+
+### Yapılan Teknik Hazırlıklar
+1. **Çalışma Zamanı ve Sunucu Ayarları:**
+   * `package.json` dosyasına `node:sqlite` uyumluluğu için `"engines": { "node": ">=22.5.0" }` eklendi.
+   * `server/app.js` içinde Render ters vekili için `app.set('trust proxy', 1)`, `0.0.0.0` dinlemesi ve veritabanı bağlantısını doğrulayan `GET /health` uç noktası eklendi.
+2. **Kalıcı Disk (Persistent Disk) ile Veritabanı ve Yedek Hizalaması:**
+   * `server/db.js` güncellenerek `FITLIFE_DB_PATH` / `DATABASE_PATH` ve `FITLIFE_BACKUP_DIR` ortam değişkenleri desteklendi; yedek dizini varsayılan olarak aktif veritabanı klasörünün altına (`<dbDir>/backups`, örn. yerelde `data/backups/`, Render'da `/var/data/backups/`) taşındı.
+   * Sunucu başlangıcında veritabanında henüz yönetici yoksa `FITLIFE_ADMIN_USER`, `FITLIFE_ADMIN_EMAIL`, `FITLIFE_ADMIN_PASS` ortam değişkenlerinden ilk admini güvenli şekilde oluşturan `seedInitialAdminFromEnv` eklendi.
+3. **Güvenlik ve Production İyileştirmeleri:**
+   * `server/security.js` içinde opsiyonel `SESSION_SECRET` ile `HMAC-SHA256` oturum token özetleme desteği, `X-Forwarded-Proto: https` destekli `Secure` çerez bayrağı ve proxy uyumlu `Host` başlığı kontrolü eklendi.
+   * `server/routes/auth.js` içine `ALLOW_WEB_SETUP=false` desteği eklenerek canlı ortamda açık web kurulumunun kilitlenebilmesi sağlandı.
+4. **Render Blueprint ve Dokümantasyon:**
+   * Hiçbir gizli bilgi içermeyen `render.yaml` (`Starter` + `/var/data` 1 GB kalıcı disk, `/health`, `SESSION_SECRET` otomatik üretimi ve env şablonu) oluşturuldu.
+   * `README.md` dosyasına Render dağıtım rehberi, kalıcı disk gereksinimi ve ücretsiz plan uyarısı eklendi.
+5. **Doğrulama ve Test Sonuçları:**
+   * Mevcut yerel veritabanının ön yedeği (`data/backups/fitlife-backup-*.db`) korundu.
+   * `npm audit --omit=dev` -> `found 0 vulnerabilities`.
+   * `node --test server/tests/*.test.js` -> **12/12 test geçti** (`/health`, dinamik kalıcı `backupDir`, `SESSION_SECRET`, HTTPS `Secure` çerez ve env tabanlı ilk admin + kilitli `/setup` testi dahil).
+
+### Eksik Kalan Adımlar (Onay Sonrası Yapılacaklar)
+* Kullanıcı onayı ile değişikliklerin GitHub'a gönderilmesi (`git push`) ve Render Dashboard üzerinden Blueprint/Web Service oluşturularak canlı ortam değişkenlerinin girilmesi.
+* Canlı tarayıcı (Chrome) üzerinden görsel arayüz ve mobil görünüm son kontrolünün yapılması.

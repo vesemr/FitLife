@@ -27,7 +27,7 @@ function createSessionForUser(db, userId, req, res) {
     db.prepare('UPDATE users SET last_login_at = ?, updated_at = ? WHERE id = ?')
         .run(nowIso(), nowIso(), userId);
 
-    res.setHeader('Set-Cookie', buildSessionCookie(rawToken, SESSION_TTL_HOURS * 3600));
+    res.setHeader('Set-Cookie', buildSessionCookie(rawToken, SESSION_TTL_HOURS * 3600, req));
 }
 
 function createAuthRouter(db) {
@@ -41,8 +41,9 @@ function createAuthRouter(db) {
 
     router.get('/status', (req, res) => {
         const adminCount = db.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'admin'").get().count;
+        const webSetupAllowed = process.env.ALLOW_WEB_SETUP !== 'false';
         res.json({
-            needsSetup: adminCount === 0,
+            needsSetup: adminCount === 0 && webSetupAllowed,
             authenticated: Boolean(req.user),
             user: req.user || null
         });
@@ -50,6 +51,9 @@ function createAuthRouter(db) {
 
     router.post('/setup', authRateLimiter, (req, res, next) => {
         try {
+            if (process.env.ALLOW_WEB_SETUP === 'false') {
+                throw new HttpError(403, 'Web üzerinden kurulum devre dışı. Yönetici hesabını ortam değişkenleri veya CLI ile oluşturun.');
+            }
             const adminCount = db.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'admin'").get().count;
             if (adminCount > 0) {
                 throw new HttpError(403, 'İlk yönetici kurulumu zaten tamamlanmış.');
@@ -133,7 +137,7 @@ function createAuthRouter(db) {
             db.prepare('DELETE FROM sessions WHERE id = ?').run(req.sessionId);
             logAudit(db, req.user?.id, 'LOGOUT', 'sessions', req.user?.id || '', 'Oturum kapatıldı.');
         }
-        res.setHeader('Set-Cookie', buildSessionCookie('', 0));
+        res.setHeader('Set-Cookie', buildSessionCookie('', 0, req));
         res.json({ ok: true });
     });
 

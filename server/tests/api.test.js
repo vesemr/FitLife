@@ -4,13 +4,13 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { createApp } = require('../app');
-const { BACKUP_DIR } = require('../db');
 
 describe('FitLife Backend, Security & Admin Integration Tests', () => {
     let server;
     let baseUrl;
     let db;
     let tempDir;
+    let backupDir;
     let adminCookie = '';
     const createdBackups = [];
 
@@ -19,6 +19,7 @@ describe('FitLife Backend, Security & Admin Integration Tests', () => {
         const dbPath = path.join(tempDir, 'test.db');
         const created = createApp({ dbPath });
         db = created.db;
+        backupDir = created.backupDir;
 
         await new Promise((resolve) => {
             server = created.app.listen(0, '127.0.0.1', () => {
@@ -35,10 +36,6 @@ describe('FitLife Backend, Security & Admin Integration Tests', () => {
         }
         if (db) db.close();
         fs.rmSync(tempDir, { recursive: true, force: true });
-        for (const filename of createdBackups) {
-            const p = path.join(BACKUP_DIR, filename);
-            if (fs.existsSync(p)) fs.unlinkSync(p);
-        }
     });
 
     async function request(urlPath, { method = 'GET', body, cookie, headers = {} } = {}) {
@@ -364,5 +361,90 @@ describe('FitLife Backend, Security & Admin Integration Tests', () => {
 
         const afterLogout = await request('/api/admin/dashboard', { cookie: adminCookie });
         assert.equal(afterLogout.status, 401);
+    });
+
+    it('12. Health check, persistent backup directory alignment, SESSION_SECRET, HTTPS cookie & env admin work for Render', async () => {
+        const healthRes = await request('/health');
+        assert.equal(healthRes.status, 200);
+        assert.equal(healthRes.data.status, 'ok');
+        assert.equal(healthRes.data.db, 'connected');
+        assert.equal(backupDir, path.join(tempDir, 'backups'));
+
+        const renderDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fitlife-render-'));
+        const prevEnv = {
+            FITLIFE_DB_PATH: process.env.FITLIFE_DB_PATH,
+            FITLIFE_BACKUP_DIR: process.env.FITLIFE_BACKUP_DIR,
+            SESSION_SECRET: process.env.SESSION_SECRET,
+            ALLOW_WEB_SETUP: process.env.ALLOW_WEB_SETUP,
+            FITLIFE_ADMIN_USER: process.env.FITLIFE_ADMIN_USER,
+            FITLIFE_ADMIN_NAME: process.env.FITLIFE_ADMIN_NAME,
+            FITLIFE_ADMIN_EMAIL: process.env.FITLIFE_ADMIN_EMAIL,
+            FITLIFE_ADMIN_PASS: process.env.FITLIFE_ADMIN_PASS
+        };
+
+        let renderApp;
+        let renderServer;
+        try {
+            process.env.FITLIFE_DB_PATH = path.join(renderDir, 'fitlife.db');
+            delete process.env.FITLIFE_BACKUP_DIR;
+            process.env.SESSION_SECRET = 'test-render-hmac-secret-value-32chars';
+            process.env.ALLOW_WEB_SETUP = 'false';
+            process.env.FITLIFE_ADMIN_USER = 'render_admin';
+            process.env.FITLIFE_ADMIN_NAME = 'Render Admin';
+            process.env.FITLIFE_ADMIN_EMAIL = 'render@fitlife.local';
+            process.env.FITLIFE_ADMIN_PASS = 'RenderPass123';
+
+            renderApp = createApp();
+            assert.equal(renderApp.dbPath, path.resolve(renderDir, 'fitlife.db'));
+            assert.equal(renderApp.backupDir, path.resolve(renderDir, 'backups'));
+
+            let renderUrl;
+            await new Promise((resolve) => {
+                renderServer = renderApp.app.listen(0, '127.0.0.1', () => {
+                    renderUrl = `http://127.0.0.1:${renderServer.address().port}`;
+                    resolve();
+                });
+            });
+
+            const statusRes = await fetch(`${renderUrl}/api/auth/status`).then((r) => r.json());
+            assert.equal(statusRes.needsSetup, false);
+
+            const blockedSetup = await fetch(`${renderUrl}/api/auth/setup`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: 'x', fullName: 'x', email: 'x@x.com', password: 'Password123' })
+            });
+            assert.equal(blockedSetup.status, 403);
+
+            const loginRes = await fetch(`${renderUrl}/api/auth/login`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Forwarded-Proto': 'https'
+                },
+                body: JSON.stringify({ identifier: 'render_admin', password: 'RenderPass123' })
+            });
+            assert.equal(loginRes.status, 200);
+            const setCookie = loginRes.headers.get('set-cookie') || '';
+            assert.ok(setCookie.includes('HttpOnly'));
+            assert.ok(setCookie.includes('Secure'));
+
+            const cookie = setCookie.split(';')[0];
+            const bkp = await fetch(`${renderUrl}/api/admin/settings/backup`, {
+                method: 'POST',
+                headers: { Cookie: cookie, 'X-Requested-With': 'FitLifeAdmin' }
+            });
+            assert.equal(bkp.status, 201);
+            const bkpJson = await bkp.json();
+            assert.ok(fs.existsSync(path.join(renderApp.backupDir, bkpJson.backup.filename)));
+        } finally {
+            if (renderServer) await new Promise((resolve) => renderServer.close(resolve));
+            if (renderApp?.db) renderApp.db.close();
+            for (const [k, v] of Object.entries(prevEnv)) {
+                if (v === undefined) delete process.env[k];
+                else process.env[k] = v;
+            }
+            fs.rmSync(renderDir, { recursive: true, force: true });
+        }
     });
 });

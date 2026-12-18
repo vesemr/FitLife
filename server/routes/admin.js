@@ -93,7 +93,7 @@ function syncProgramExercises(db, programId, exerciseIds) {
     });
 }
 
-function createAdminRouter(db) {
+function createAdminRouter(db, { backupDir } = {}) {
     const router = express.Router();
     router.use(requireAdmin);
 
@@ -858,7 +858,7 @@ function createAdminRouter(db) {
         }
         res.json({
             settings,
-            backups: listBackups()
+            backups: listBackups(backupDir)
         });
     });
 
@@ -889,11 +889,11 @@ function createAdminRouter(db) {
 
     router.post('/settings/backup', (req, res, next) => {
         try {
-            const backup = createBackup(db);
+            const backup = createBackup(db, 'fitlife-backup', backupDir);
             logAudit(db, req.user.id, 'BACKUP', 'database', backup.filename, `${backup.sizeBytes} bytes`);
             res.status(201).json({
                 backup,
-                backups: listBackups()
+                backups: listBackups(backupDir)
             });
         } catch (err) {
             next(err);
@@ -902,7 +902,7 @@ function createAdminRouter(db) {
 
     router.get('/settings/backup/:filename', (req, res, next) => {
         try {
-            const targetPath = resolveSafeBackupPath(req.params.filename);
+            const targetPath = resolveSafeBackupPath(req.params.filename, backupDir);
             if (!targetPath || !fs.existsSync(targetPath)) {
                 throw new HttpError(404, 'Yedek dosyası bulunamadı.');
             }
@@ -915,12 +915,13 @@ function createAdminRouter(db) {
 
     router.post('/settings/restore/:filename', (req, res, next) => {
         try {
-            const targetPath = resolveSafeBackupPath(req.params.filename);
+            const targetPath = resolveSafeBackupPath(req.params.filename, backupDir);
             if (!targetPath || !fs.existsSync(targetPath)) {
                 throw new HttpError(404, 'Geri yüklenecek yedek dosyası bulunamadı.');
             }
 
             const { preRestoreBackup } = restoreFromBackupFile(db, targetPath, {
+                backupDir,
                 currentSessionId: req.sessionId,
                 currentUserId: req.user.id
             });
@@ -930,7 +931,7 @@ function createAdminRouter(db) {
                 ok: true,
                 message: `Veritabanı "${req.params.filename}" yedeğinden geri yüklendi.`,
                 preRestoreBackup,
-                backups: listBackups()
+                backups: listBackups(backupDir)
             });
         } catch (err) {
             if (err && !(err instanceof HttpError)) {
@@ -956,6 +957,7 @@ function createAdminRouter(db) {
             try {
                 fs.writeFileSync(tempFile, req.body);
                 const { preRestoreBackup } = restoreFromBackupFile(db, tempFile, {
+                    backupDir,
                     currentSessionId: req.sessionId,
                     currentUserId: req.user.id
                 });
@@ -965,7 +967,7 @@ function createAdminRouter(db) {
                     ok: true,
                     message: `Yüklenen "${path.basename(rawName)}" dosyası doğrulandı ve geri yüklendi.`,
                     preRestoreBackup,
-                    backups: listBackups()
+                    backups: listBackups(backupDir)
                 });
             } catch (err) {
                 next(err instanceof HttpError ? err : new HttpError(400, err.message || 'Yüklenen yedek dosyası doğrulanamadı.'));
