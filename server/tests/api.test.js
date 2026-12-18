@@ -324,20 +324,27 @@ describe('FitLife Backend, Security & Admin Integration Tests', () => {
         const homeAfterRestore = await request('/api/public/home');
         assert.ok(!homeAfterRestore.data.categories.some((c) => c.name === 'Geçici Kategori'));
 
-        // Test upload restore with valid downloaded SQLite buffer
+        // Test upload restore with valid downloaded SQLite buffer & encoded Turkish filename
         const uploadRestore = await fetch(`${baseUrl}/api/admin/settings/restore-upload`, {
             method: 'POST',
             headers: {
                 Cookie: adminCookie,
                 'Content-Type': 'application/octet-stream',
                 'X-Requested-With': 'FitLifeAdmin',
-                'X-Backup-Filename': backupFilename
+                'X-Backup-Filename': encodeURIComponent('yedek dosya şğü.db')
             },
             body: dlBuffer
         });
         assert.equal(uploadRestore.status, 200);
         const uploadData = await uploadRestore.json();
+        assert.ok(uploadData.message.includes('yedek dosya şğü.db'));
         createdBackups.push(uploadData.preRestoreBackup.filename);
+
+        // Invalid categoryId filter should return 400 cleanly
+        const badCatFilter = await request('/api/admin/exercises?categoryId=invalid', { cookie: adminCookie });
+        assert.equal(badCatFilter.status, 400);
+        const badPrgFilter = await request('/api/admin/programs?categoryId=-1', { cookie: adminCookie });
+        assert.equal(badPrgFilter.status, 400);
 
         // Session must remain active after restore
         const dashAfterRestore = await request('/api/admin/dashboard', { cookie: adminCookie });
@@ -518,14 +525,18 @@ describe('FitLife Backend, Security & Admin Integration Tests', () => {
         assert.equal(homeRes.data.contents.contact_intro.ctaText, 'Mesajı İlet');
     });
 
-    it('14. Main site HTML/CSS/JS preserve CSP, mobile nav wrap, modal scroll, and dynamic intro bindings', () => {
+    it('14. Main site & admin HTML/CSS/JS preserve CSP, mobile nav wrap, modal scroll, dynamic intro bindings, and FL favicon', async () => {
         const rootDir = path.resolve(__dirname, '../..');
         const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+        const adminHtml = fs.readFileSync(path.join(rootDir, 'admin.html'), 'utf8');
         const css = fs.readFileSync(path.join(rootDir, 'style.css'), 'utf8');
         const js = fs.readFileSync(path.join(rootDir, 'script.js'), 'utf8');
+        const faviconPng = fs.readFileSync(path.join(rootDir, 'favicon.png'));
 
         assert.ok(html.includes('id="workoutsIntro"'));
         assert.ok(html.includes('id="contactIntro"'));
+        assert.ok(html.includes('href="favicon.png"'));
+        assert.ok(adminHtml.includes('href="favicon.png"'));
         assert.equal(/\son[a-z]+\s*=|<script(?![^>]*\bsrc=)/i.test(html), false);
 
         assert.ok(css.includes('body.modal-acik'));
@@ -538,5 +549,12 @@ describe('FitLife Backend, Security & Admin Integration Tests', () => {
         assert.ok(js.includes("classList.add('modal-acik')"));
         assert.ok(js.includes("classList.remove('modal-acik')"));
         assert.equal(js.includes('innerHTML'), false);
+        assert.equal(faviconPng.subarray(0, 4).toString('hex'), '89504e47');
+
+        const faviconRes = await fetch(`${baseUrl}/favicon.png`);
+        assert.equal(faviconRes.status, 200);
+        assert.ok(faviconRes.headers.get('content-type').includes('image/png'));
+        const resBytes = Buffer.from(await faviconRes.arrayBuffer());
+        assert.equal(resBytes.length, faviconPng.length);
     });
 });

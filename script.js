@@ -177,6 +177,22 @@
             bannerEl.classList.toggle('gizli', !notice);
         }
 
+        const contactClosed = settings?.allow_public_contact === 'false';
+        if (iletisimFormu) {
+            iletisimFormu.querySelectorAll('input, textarea, button').forEach((ctrl) => {
+                ctrl.disabled = contactClosed;
+            });
+        }
+        if (iletisimDurum) {
+            if (contactClosed) {
+                iletisimDurum.textContent = 'İletişim formu geçici olarak kapatılmıştır.';
+                iletisimDurum.className = 'form-durum hata';
+            } else if (iletisimDurum.textContent === 'İletişim formu geçici olarak kapatılmıştır.') {
+                iletisimDurum.textContent = '';
+                iletisimDurum.className = 'form-durum gizli';
+            }
+        }
+
         if (!contents) return;
 
         if (contents.hero) {

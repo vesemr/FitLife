@@ -18,7 +18,9 @@ const PUBLIC_FILES = new Map([
     ['/admin', 'admin.html'],
     ['/admin.html', 'admin.html'],
     ['/admin.css', 'admin.css'],
-    ['/admin.js', 'admin.js']
+    ['/admin.js', 'admin.js'],
+    ['/favicon.png', 'favicon.png'],
+    ['/favicon.ico', 'favicon.png']
 ]);
 
 function createApp(options = {}) {

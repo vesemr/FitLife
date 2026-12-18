@@ -286,30 +286,34 @@ function createAdminRouter(db, { backupDir } = {}) {
     });
 
     // --- EXERCISES ---
-    router.get('/exercises', (req, res) => {
-        const { page, limit } = getPagination(req.query, 8);
-        const search = optionalText(req.query.search, { max: 100 });
-        const whereClauses = [];
-        const params = [];
+    router.get('/exercises', (req, res, next) => {
+        try {
+            const { page, limit } = getPagination(req.query, 8);
+            const search = optionalText(req.query.search, { max: 100 });
+            const whereClauses = [];
+            const params = [];
 
-        if (req.query.categoryId) {
-            whereClauses.push('e.category_id = ?');
-            params.push(Number(req.query.categoryId));
+            if (req.query.categoryId !== undefined && String(req.query.categoryId).trim() !== '') {
+                whereClauses.push('e.category_id = ?');
+                params.push(parsePositiveInt(req.query.categoryId, 'Kategori ID'));
+            }
+
+            const result = executePaginatedQuery(db, {
+                selectSql: 'SELECT e.*, c.name AS category_name, c.slug AS category_slug',
+                fromSql: 'FROM exercises e JOIN categories c ON c.id = e.category_id',
+                whereClauses,
+                params,
+                search,
+                searchColumns: ['e.code', 'e.name', 'e.muscle_group', 'e.equipment', 'e.instructions'],
+                orderBy: 'e.id DESC',
+                page,
+                limit
+            });
+
+            res.json(result);
+        } catch (err) {
+            next(err);
         }
-
-        const result = executePaginatedQuery(db, {
-            selectSql: 'SELECT e.*, c.name AS category_name, c.slug AS category_slug',
-            fromSql: 'FROM exercises e JOIN categories c ON c.id = e.category_id',
-            whereClauses,
-            params,
-            search,
-            searchColumns: ['e.code', 'e.name', 'e.muscle_group', 'e.equipment', 'e.instructions'],
-            orderBy: 'e.id DESC',
-            page,
-            limit
-        });
-
-        res.json(result);
     });
 
     router.get('/exercises/all', (req, res) => {
@@ -388,36 +392,40 @@ function createAdminRouter(db, { backupDir } = {}) {
     });
 
     // --- WORKOUT PROGRAMS ---
-    router.get('/programs', (req, res) => {
-        const { page, limit } = getPagination(req.query, 8);
-        const search = optionalText(req.query.search, { max: 100 });
-        const whereClauses = [];
-        const params = [];
+    router.get('/programs', (req, res, next) => {
+        try {
+            const { page, limit } = getPagination(req.query, 8);
+            const search = optionalText(req.query.search, { max: 100 });
+            const whereClauses = [];
+            const params = [];
 
-        if (req.query.categoryId) {
-            whereClauses.push('p.category_id = ?');
-            params.push(Number(req.query.categoryId));
+            if (req.query.categoryId !== undefined && String(req.query.categoryId).trim() !== '') {
+                whereClauses.push('p.category_id = ?');
+                params.push(parsePositiveInt(req.query.categoryId, 'Kategori ID'));
+            }
+
+            const result = executePaginatedQuery(db, {
+                selectSql: 'SELECT p.*, c.name AS category_name, c.slug AS category_slug',
+                fromSql: 'FROM workout_programs p JOIN categories c ON c.id = p.category_id',
+                whereClauses,
+                params,
+                search,
+                searchColumns: ['p.code', 'p.title', 'p.description', 'p.detail_text'],
+                orderBy: 'p.id DESC',
+                page,
+                limit
+            });
+
+            const linkStmt = db.prepare('SELECT exercise_id FROM program_exercises WHERE program_id = ? ORDER BY order_index ASC');
+            result.items = result.items.map((item) => ({
+                ...item,
+                exercise_ids: linkStmt.all(item.id).map((r) => r.exercise_id)
+            }));
+
+            res.json(result);
+        } catch (err) {
+            next(err);
         }
-
-        const result = executePaginatedQuery(db, {
-            selectSql: 'SELECT p.*, c.name AS category_name, c.slug AS category_slug',
-            fromSql: 'FROM workout_programs p JOIN categories c ON c.id = p.category_id',
-            whereClauses,
-            params,
-            search,
-            searchColumns: ['p.code', 'p.title', 'p.description', 'p.detail_text'],
-            orderBy: 'p.id DESC',
-            page,
-            limit
-        });
-
-        const linkStmt = db.prepare('SELECT exercise_id FROM program_exercises WHERE program_id = ? ORDER BY order_index ASC');
-        result.items = result.items.map((item) => ({
-            ...item,
-            exercise_ids: linkStmt.all(item.id).map((r) => r.exercise_id)
-        }));
-
-        res.json(result);
     });
 
     router.post('/programs', (req, res, next) => {
@@ -968,7 +976,13 @@ function createAdminRouter(db, { backupDir } = {}) {
         '/settings/restore-upload',
         express.raw({ type: 'application/octet-stream', limit: '15mb' }),
         (req, res, next) => {
-            const rawName = String(req.headers['x-backup-filename'] || 'uploaded.db');
+            const headerName = String(req.headers['x-backup-filename'] || 'uploaded.db');
+            let rawName = headerName;
+            try {
+                rawName = decodeURIComponent(headerName);
+            } catch {
+                rawName = headerName;
+            }
             if (!rawName.toLowerCase().endsWith('.db')) {
                 return next(new HttpError(400, 'Yalnızca .db uzantılı SQLite yedek dosyaları yüklenebilir.'));
             }

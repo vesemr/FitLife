@@ -341,7 +341,10 @@
         data.forEach((item, idx) => {
             const yBase = 16 + idx * rowGap;
             const label = createSvgEl('text', { x: 0, y: yBase, fill: '#ddd', 'font-size': '12', 'font-weight': 'bold' });
-            label.textContent = item.name;
+            const titleEl = createSvgEl('title');
+            titleEl.textContent = item.name;
+            const shortName = item.name.length > 14 ? `${item.name.slice(0, 13)}…` : item.name;
+            label.append(titleEl, document.createTextNode(shortName));
             svg.appendChild(label);
 
             const maxBarW = 280;
@@ -435,8 +438,7 @@
             const data = await apiFetch('/api/admin/dashboard');
             const c = data.counts;
 
-            el.unreadBadge.textContent = String(c.unreadMessages);
-            el.unreadBadge.classList.toggle('gizli', c.unreadMessages === 0);
+            updateUnreadBadge(c.unreadMessages);
 
             const cards = [
                 { label: 'Toplam Egzersiz', value: c.exercises, sub: 'Kayıtlı egzersiz hareketi' },
@@ -890,10 +892,26 @@
             el.crudTableBody.appendChild(tr);
         });
 
+        state.page = pagination.page;
         el.paginationInfo.textContent = `Toplam ${pagination.total} kayıt`;
         el.pageIndicator.textContent = `${pagination.page} / ${pagination.totalPages}`;
         el.prevPageBtn.disabled = pagination.page <= 1;
         el.nextPageBtn.disabled = pagination.page >= pagination.totalPages;
+    }
+
+    function updateUnreadBadge(count) {
+        const unread = Number(count) || 0;
+        el.unreadBadge.textContent = String(unread);
+        el.unreadBadge.classList.toggle('gizli', unread === 0);
+    }
+
+    async function refreshUnreadBadge() {
+        try {
+            const dash = await apiFetch('/api/admin/dashboard');
+            updateUnreadBadge(dash.counts.unreadMessages);
+        } catch {
+            // Ignored if logged out
+        }
     }
 
     async function toggleMessageRead(item) {
@@ -904,9 +922,7 @@
             });
             showToast('Mesaj durumu güncellendi.');
             await loadCrudTable();
-            const dash = await apiFetch('/api/admin/dashboard');
-            el.unreadBadge.textContent = String(dash.counts.unreadMessages);
-            el.unreadBadge.classList.toggle('gizli', dash.counts.unreadMessages === 0);
+            await refreshUnreadBadge();
         } catch (err) {
             showToast(err.message, 'error');
         }
@@ -1128,6 +1144,9 @@
                 showToast('Kayıt veritabanından silindi.');
                 if (state.section === 'categories' || state.section === 'exercises') {
                     await refreshLookups();
+                }
+                if (state.section === 'messages') {
+                    await refreshUnreadBadge();
                 }
                 await loadCrudTable();
             } catch (err) {
