@@ -197,40 +197,4 @@ npm test
 * **Kategori silinemiyor (`409 Conflict`):** Kategoriye bağlı antrenman programı veya egzersiz varken silme engellenir; önce bağlı kayıtları taşıyın veya silin.
 * **Port `3000` kullanımda (`EADDRINUSE`):** Çalışan eski Node sunucusunu durdurun veya `PORT=3001 npm start` şeklinde farklı bir port verin.
 
----
 
-## 11. Render Üzerinde Canlıya Alma (Deployment) Rehberi
-
-FitLife veritabanı olarak **SQLite** kullandığı için verilerin ve yedeklerin deploy/restart sonrası silinmemesi adına **Render Persistent Disk** gereklidir.
-
-> [!IMPORTANT]
-> **Render Ücretsiz Plan Uyarısı:** Render'ın ücretsiz (`Free`) Web Service planı kalıcı disk desteklemez ve geçici (ephemeral) dosya sistemi kullanır. Ücretsiz planda her yeniden başlatma, yeni deploy veya 15 dakika hareketsizlik sonrası uyku/uyanma döngüsünde SQLite veritabanı sıfırlanır. Kalıcı SQLite için **Starter Web Service (\$7/ay) + 1 GB Persistent Disk (\$0.25/GB/ay)** gereklidir.
-
-### Render Blueprint veya Manuel Web Service Ayarları
-Proje kökündeki [render.yaml](render.yaml) dosyası gerekli yapılandırmayı içerir:
-* **Runtime:** `Node` (`package.json` `engines.node >= 22.5.0`)
-* **Build Command:** `npm install`
-* **Start Command:** `npm start`
-* **Health Check Path:** `/health`
-* **Persistent Disk:**
-  * **Name:** `fitlife-data`
-  * **Mount Path:** `/var/data`
-  * **Size:** `1 GB`
-
-### Render Ortam Değişkenleri (Environment Variables)
-| Değişken | Değer / Açıklama |
-| :--- | :--- |
-| `NODE_ENV` | `production` (HTTPS `Secure` çerezleri etkinleştirir) |
-| `FITLIFE_DB_PATH` | `/var/data/fitlife.db` |
-| `FITLIFE_BACKUP_DIR` | `/var/data/backups` |
-| `SESSION_SECRET` | Render üzerinden üretilen rastgele 32+ karakterlik gizli anahtar (`generateValue: true`) |
-| `ALLOW_WEB_SETUP` | `false` (Canlıda yetkisiz web kurulumunu kapatır) |
-| `FITLIFE_ADMIN_USER` | İlk yönetici kullanıcı adı (3–40 karakter) |
-| `FITLIFE_ADMIN_NAME` | Yönetici ad soyadı |
-| `FITLIFE_ADMIN_EMAIL` | Yönetici e-posta adresi |
-| `FITLIFE_ADMIN_PASS` | Güçlü yönetici parolası (min 8 karakter, en az 1 harf + 1 rakam) |
-
-### Dağıtım Sonrası Doğrulama
-1. `https://<uygulama-adiniz>.onrender.com/health` adresinin `{"status":"ok","db":"connected"}` döndürdüğünü kontrol edin.
-2. `https://<uygulama-adiniz>.onrender.com` üzerinden ana sitenin yüklendiğini doğrulayın.
-3. `https://<uygulama-adiniz>.onrender.com/admin.html` adresine giderek `FITLIFE_ADMIN_USER` / `FITLIFE_ADMIN_PASS` ile giriş yapın.
