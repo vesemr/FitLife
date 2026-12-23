@@ -145,7 +145,7 @@ function createAuthRouter(db) {
         res.json({ user: req.user });
     });
 
-    router.put('/password', requireAuth, (req, res, next) => {
+    router.put('/password', requireAuth, authRateLimiter, (req, res, next) => {
         try {
             const currentPassword = requireText(req.body.currentPassword, 'Mevcut şifre', { min: 1, max: 200 });
             const newPassword = String(req.body.newPassword || '');

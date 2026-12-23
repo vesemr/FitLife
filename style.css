@@ -104,8 +104,19 @@ button {
     transition: 0.3s;
 }
 
-button:hover {
+button:hover:not(:disabled) {
     background-color: #269c3b;
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid #39d353;
+    outline-offset: 2px;
 }
 
 /* Canlı Program Özeti */
@@ -199,6 +210,7 @@ button:hover {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    overflow-wrap: break-word;
 }
 
 .card:hover {
@@ -373,6 +385,12 @@ body.modal-acik {
     color: #aaa;
 }
 
+.empty-note {
+    color: #aaa;
+    font-size: 15px;
+    margin: 12px auto;
+}
+
 .card-meta {
     margin-top: 10px;
     font-size: 12px;
@@ -469,8 +487,14 @@ footer {
         font-size: 14px;
         padding: 4px 2px;
     }
+    .hero {
+        padding: 72px 16px;
+    }
     .hero h2 {
         font-size: 28px;
+    }
+    section {
+        padding: 56px 5%;
     }
     .program-ozeti {
         flex-wrap: wrap;

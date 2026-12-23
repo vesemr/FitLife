@@ -9,8 +9,7 @@
         categoriesCache: [],
         exercisesCache: [],
         editingId: null,
-        pendingAction: null,
-        currentItems: []
+        pendingAction: null
     };
 
     const el = {
@@ -98,6 +97,25 @@
         }
         box.textContent = message;
         box.classList.remove('gizli');
+    }
+
+    function syncBodyModalLock() {
+        const anyOpen = !el.crudModal.classList.contains('gizli') || !el.confirmModal.classList.contains('gizli');
+        document.body.classList.toggle('modal-acik', anyOpen);
+    }
+
+    async function withBusyButton(button, task, busyText) {
+        if (!button) return task();
+        if (button.disabled) return undefined;
+        const originalText = button.textContent;
+        button.disabled = true;
+        if (busyText) button.textContent = busyText;
+        try {
+            return await task();
+        } finally {
+            button.disabled = false;
+            if (busyText) button.textContent = originalText;
+        }
     }
 
     async function apiFetch(url, options = {}) {
@@ -228,41 +246,47 @@
     el.setupForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         showInlineError(el.setupError, '');
+        const submitBtn = el.setupForm.querySelector('button[type="submit"]');
         const username = document.getElementById('setupUsername').value.trim();
         const fullName = document.getElementById('setupFullName').value.trim();
         const email = document.getElementById('setupEmail').value.trim();
         const password = document.getElementById('setupPassword').value;
 
-        try {
-            const res = await apiFetch('/api/auth/setup', {
-                method: 'POST',
-                body: JSON.stringify({ username, fullName, email, password })
-            });
-            showToast('Yönetici hesabı oluşturuldu!');
-            el.setupForm.reset();
-            await enterAdminApp(res.user);
-        } catch (err) {
-            showInlineError(el.setupError, err.message);
-        }
+        await withBusyButton(submitBtn, async () => {
+            try {
+                const res = await apiFetch('/api/auth/setup', {
+                    method: 'POST',
+                    body: JSON.stringify({ username, fullName, email, password })
+                });
+                showToast('Yönetici hesabı oluşturuldu!');
+                el.setupForm.reset();
+                await enterAdminApp(res.user);
+            } catch (err) {
+                showInlineError(el.setupError, err.message);
+            }
+        }, 'Oluşturuluyor...');
     });
 
     el.loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         showInlineError(el.loginError, '');
+        const submitBtn = el.loginForm.querySelector('button[type="submit"]');
         const identifier = document.getElementById('loginIdentifier').value.trim();
         const password = document.getElementById('loginPassword').value;
 
-        try {
-            const res = await apiFetch('/api/auth/login', {
-                method: 'POST',
-                body: JSON.stringify({ identifier, password })
-            });
-            showToast('Başarıyla giriş yapıldı.');
-            el.loginForm.reset();
-            await enterAdminApp(res.user);
-        } catch (err) {
-            showInlineError(el.loginError, err.message);
-        }
+        await withBusyButton(submitBtn, async () => {
+            try {
+                const res = await apiFetch('/api/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ identifier, password })
+                });
+                showToast('Başarıyla giriş yapıldı.');
+                el.loginForm.reset();
+                await enterAdminApp(res.user);
+            } catch (err) {
+                showInlineError(el.loginError, err.message);
+            }
+        }, 'Giriş yapılıyor...');
     });
 
     el.logoutBtn.addEventListener('click', async () => {
@@ -470,28 +494,48 @@
             renderDifficultyChart(data.charts.difficultyBreakdown);
 
             el.recentItemsBody.textContent = '';
-            data.recentItems.forEach((item) => {
+            if (!data.recentItems || data.recentItems.length === 0) {
                 const tr = document.createElement('tr');
-                tr.append(
-                    createCell(createStatusPill(item.type, 'info')),
-                    createCell(item.code),
-                    createCell(item.name),
-                    createCell(formatDate(item.created_at))
-                );
+                const td = document.createElement('td');
+                td.colSpan = 4;
+                td.className = 'empty-state';
+                td.textContent = 'Henüz eklenen içerik bulunmuyor.';
+                tr.appendChild(td);
                 el.recentItemsBody.appendChild(tr);
-            });
+            } else {
+                data.recentItems.forEach((item) => {
+                    const tr = document.createElement('tr');
+                    tr.append(
+                        createCell(createStatusPill(item.type, 'info')),
+                        createCell(item.code),
+                        createCell(item.name),
+                        createCell(formatDate(item.created_at))
+                    );
+                    el.recentItemsBody.appendChild(tr);
+                });
+            }
 
             el.recentLogsBody.textContent = '';
-            data.recentLogs.forEach((log) => {
+            if (!data.recentLogs || data.recentLogs.length === 0) {
                 const tr = document.createElement('tr');
-                tr.append(
-                    createCell(log.action),
-                    createCell(log.entity_type),
-                    createCell(log.actor),
-                    createCell(log.details || '-')
-                );
+                const td = document.createElement('td');
+                td.colSpan = 4;
+                td.className = 'empty-state';
+                td.textContent = 'Henüz sistem işlem kaydı bulunmuyor.';
+                tr.appendChild(td);
                 el.recentLogsBody.appendChild(tr);
-            });
+            } else {
+                data.recentLogs.forEach((log) => {
+                    const tr = document.createElement('tr');
+                    tr.append(
+                        createCell(log.action),
+                        createCell(log.entity_type),
+                        createCell(log.actor),
+                        createCell(log.details || '-')
+                    );
+                    el.recentLogsBody.appendChild(tr);
+                });
+            }
         } catch (err) {
             showToast(err.message, 'error');
         }
@@ -834,7 +878,6 @@
 
         try {
             const data = await apiFetch(`${schema.endpoint}?${params.toString()}`);
-            state.currentItems = data.items || [];
             renderCrudTable(schema, data.items || [], data.pagination);
         } catch (err) {
             showToast(err.message, 'error');
@@ -865,6 +908,13 @@
             actionsWrap.className = 'table-actions';
 
             if (state.section === 'messages') {
+                const readBtn = document.createElement('button');
+                readBtn.type = 'button';
+                readBtn.className = 'btn-outline-sm';
+                readBtn.textContent = 'Oku';
+                readBtn.addEventListener('click', () => openMessageDetail(item));
+                actionsWrap.appendChild(readBtn);
+
                 const toggleBtn = document.createElement('button');
                 toggleBtn.type = 'button';
                 toggleBtn.className = 'btn-outline-sm';
@@ -1042,11 +1092,13 @@
         });
 
         el.crudModal.classList.remove('gizli');
+        syncBodyModalLock();
     }
 
     function closeCrudModal() {
         el.crudModal.classList.add('gizli');
         state.editingId = null;
+        syncBodyModalLock();
     }
 
     el.crudForm.addEventListener('submit', async (e) => {
@@ -1081,33 +1133,62 @@
             }
         }
 
-        try {
-            const isEdit = Boolean(state.editingId);
-            const url = isEdit ? `${schema.endpoint}/${state.editingId}` : schema.endpoint;
-            await apiFetch(url, {
-                method: isEdit ? 'PUT' : 'POST',
-                body: JSON.stringify(payload)
-            });
+        const submitBtn = document.getElementById('crudSubmitBtn');
+        await withBusyButton(submitBtn, async () => {
+            try {
+                const isEdit = Boolean(state.editingId);
+                const url = isEdit ? `${schema.endpoint}/${state.editingId}` : schema.endpoint;
+                await apiFetch(url, {
+                    method: isEdit ? 'PUT' : 'POST',
+                    body: JSON.stringify(payload)
+                });
 
-            closeCrudModal();
-            showToast(isEdit ? 'Kayıt başarıyla güncellendi.' : 'Yeni kayıt başarıyla eklendi.');
-            if (state.section === 'categories' || state.section === 'exercises') {
-                await refreshLookups();
+                closeCrudModal();
+                showToast(isEdit ? 'Kayıt başarıyla güncellendi.' : 'Yeni kayıt başarıyla eklendi.');
+                if (state.section === 'categories' || state.section === 'exercises') {
+                    await refreshLookups();
+                }
+                await loadCrudTable();
+            } catch (err) {
+                showInlineError(el.crudFormError, err.message);
             }
-            await loadCrudTable();
-        } catch (err) {
-            showInlineError(el.crudFormError, err.message);
-        }
+        }, 'Kaydediliyor...');
     });
 
-    // --- CONFIRMATION MODAL (DELETE & RESTORE) ---
-    function openConfirmModal({ title, message, confirmText, confirmClass = 'btn-danger', action }) {
+    // --- CONFIRMATION & MESSAGE DETAIL MODAL ---
+    function openConfirmModal({ title, message, confirmText, confirmClass = 'btn-danger', cancelText = 'Vazgeç', hideConfirm = false, action = null }) {
         state.pendingAction = action;
         el.confirmModalTitle.textContent = title;
         el.confirmMessage.textContent = message;
-        el.confirmDeleteBtn.textContent = confirmText;
-        el.confirmDeleteBtn.className = confirmClass;
+        el.confirmCancelBtn.textContent = cancelText;
+        if (hideConfirm) {
+            el.confirmDeleteBtn.classList.add('gizli');
+        } else {
+            el.confirmDeleteBtn.textContent = confirmText;
+            el.confirmDeleteBtn.className = confirmClass;
+        }
         el.confirmModal.classList.remove('gizli');
+        syncBodyModalLock();
+    }
+
+    function openMessageDetail(item) {
+        const detailText = [
+            `Gönderen: ${item.sender_name}`,
+            `E-posta: ${item.sender_email}`,
+            `Tarih: ${formatDate(item.created_at)}`,
+            '',
+            item.message
+        ].join('\n');
+
+        openConfirmModal({
+            title: `Mesaj Detayı (#${item.id})`,
+            message: detailText,
+            confirmText: 'Okundu İşaretle',
+            confirmClass: 'btn-primary',
+            cancelText: 'Kapat',
+            hideConfirm: Boolean(item.is_read),
+            action: item.is_read ? null : { type: 'mark-read', item }
+        });
     }
 
     function openDeleteConfirm(item) {
@@ -1124,6 +1205,7 @@
     function closeConfirmModal() {
         el.confirmModal.classList.add('gizli');
         state.pendingAction = null;
+        syncBodyModalLock();
     }
 
     el.confirmCloseBtn.addEventListener('click', closeConfirmModal);
@@ -1136,71 +1218,80 @@
         if (!state.pendingAction) return;
         const action = state.pendingAction;
 
-        if (action.type === 'delete') {
-            const schema = MODULE_SCHEMAS[state.section];
-            try {
-                await apiFetch(`${schema.endpoint}/${action.item.id}`, { method: 'DELETE' });
+        await withBusyButton(el.confirmDeleteBtn, async () => {
+            if (action.type === 'mark-read') {
+                await toggleMessageRead(action.item);
                 closeConfirmModal();
-                showToast('Kayıt veritabanından silindi.');
-                if (state.section === 'categories' || state.section === 'exercises') {
+                return;
+            }
+
+            if (action.type === 'delete') {
+                const schema = MODULE_SCHEMAS[state.section];
+                try {
+                    await apiFetch(`${schema.endpoint}/${action.item.id}`, { method: 'DELETE' });
+                    closeConfirmModal();
+                    showToast('Kayıt veritabanından silindi.');
+                    if (state.section === 'categories' || state.section === 'exercises') {
+                        await refreshLookups();
+                    }
+                    if (state.section === 'messages') {
+                        await refreshUnreadBadge();
+                    }
+                    await loadCrudTable();
+                } catch (err) {
+                    closeConfirmModal();
+                    showToast(err.message, 'error');
+                }
+                return;
+            }
+
+            if (action.type === 'restore-server') {
+                try {
+                    const res = await apiFetch(`/api/admin/settings/restore/${encodeURIComponent(action.filename)}`, {
+                        method: 'POST'
+                    });
+                    closeConfirmModal();
+                    renderBackupsTable(res.backups);
                     await refreshLookups();
+                    showToast(`${res.message} (Ön yedek: ${res.preRestoreBackup.filename})`);
+                } catch (err) {
+                    closeConfirmModal();
+                    showToast(err.message, 'error');
                 }
-                if (state.section === 'messages') {
-                    await refreshUnreadBadge();
-                }
-                await loadCrudTable();
-            } catch (err) {
-                closeConfirmModal();
-                showToast(err.message, 'error');
+                return;
             }
-            return;
-        }
 
-        if (action.type === 'restore-server') {
-            try {
-                const res = await apiFetch(`/api/admin/settings/restore/${encodeURIComponent(action.filename)}`, {
-                    method: 'POST'
-                });
-                closeConfirmModal();
-                renderBackupsTable(res.backups);
-                await refreshLookups();
-                showToast(`${res.message} (Ön yedek: ${res.preRestoreBackup.filename})`);
-            } catch (err) {
-                closeConfirmModal();
-                showToast(err.message, 'error');
-            }
-            return;
-        }
-
-        if (action.type === 'restore-upload') {
-            try {
-                const file = action.file;
-                const buffer = await file.arrayBuffer();
-                const response = await fetch('/api/admin/settings/restore-upload', {
-                    method: 'POST',
-                    credentials: 'same-origin',
-                    headers: {
-                        'Content-Type': 'application/octet-stream',
-                        'X-Requested-With': 'FitLifeAdmin',
-                        'X-Backup-Filename': encodeURIComponent(file.name)
-                    },
-                    body: buffer
-                });
-                const res = await response.json();
-                if (!response.ok) {
-                    if (response.status === 401) handleUnauthorized();
-                    throw new Error(res.error || 'Yedek geri yüklenemedi.');
+            if (action.type === 'restore-upload') {
+                try {
+                    const file = action.file;
+                    const buffer = await file.arrayBuffer();
+                    const response = await fetch('/api/admin/settings/restore-upload', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: {
+                            'Content-Type': 'application/octet-stream',
+                            'X-Requested-With': 'FitLifeAdmin',
+                            'X-Backup-Filename': encodeURIComponent(file.name)
+                        },
+                        body: buffer
+                    });
+                    const contentType = response.headers.get('content-type') || '';
+                    const res = contentType.includes('application/json') ? await response.json() : {};
+                    if (!response.ok) {
+                        if (response.status === 401) handleUnauthorized();
+                        throw new Error(res.error || `Yedek geri yüklenemedi (${response.status}).`);
+                    }
+                    closeConfirmModal();
+                    el.restoreFileInput.value = '';
+                    renderBackupsTable(res.backups);
+                    await refreshLookups();
+                    showToast(`${res.message} (Ön yedek: ${res.preRestoreBackup.filename})`);
+                } catch (err) {
+                    closeConfirmModal();
+                    showToast(err.message, 'error');
                 }
-                closeConfirmModal();
-                el.restoreFileInput.value = '';
-                renderBackupsTable(res.backups);
-                await refreshLookups();
-                showToast(`${res.message} (Ön yedek: ${res.preRestoreBackup.filename})`);
-            } catch (err) {
-                closeConfirmModal();
-                showToast(err.message, 'error');
             }
-        }
+        }, 'İşleniyor...');
     });
 
     // --- SETTINGS & BACKUPS ---
@@ -1268,20 +1359,23 @@
 
     el.settingsForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        try {
-            await apiFetch('/api/admin/settings', {
-                method: 'PUT',
-                body: JSON.stringify({
-                    site_title: document.getElementById('settingSiteTitle').value.trim(),
-                    contact_email: document.getElementById('settingContactEmail').value.trim(),
-                    maintenance_notice: document.getElementById('settingMaintenanceNotice').value.trim(),
-                    allow_public_contact: document.getElementById('settingAllowContact').value
-                })
-            });
-            showToast('Site ayarları kaydedildi.');
-        } catch (err) {
-            showToast(err.message, 'error');
-        }
+        const submitBtn = el.settingsForm.querySelector('button[type="submit"]');
+        await withBusyButton(submitBtn, async () => {
+            try {
+                await apiFetch('/api/admin/settings', {
+                    method: 'PUT',
+                    body: JSON.stringify({
+                        site_title: document.getElementById('settingSiteTitle').value.trim(),
+                        contact_email: document.getElementById('settingContactEmail').value.trim(),
+                        maintenance_notice: document.getElementById('settingMaintenanceNotice').value.trim(),
+                        allow_public_contact: document.getElementById('settingAllowContact').value
+                    })
+                });
+                showToast('Site ayarları kaydedildi.');
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }, 'Kaydediliyor...');
     });
 
     el.passwordForm.addEventListener('submit', async (e) => {
@@ -1295,26 +1389,31 @@
             return;
         }
 
-        try {
-            const res = await apiFetch('/api/auth/password', {
-                method: 'PUT',
-                body: JSON.stringify({ currentPassword, newPassword })
-            });
-            el.passwordForm.reset();
-            showToast(res.message || 'Şifreniz güncellendi.');
-        } catch (err) {
-            showToast(err.message, 'error');
-        }
+        const submitBtn = el.passwordForm.querySelector('button[type="submit"]');
+        await withBusyButton(submitBtn, async () => {
+            try {
+                const res = await apiFetch('/api/auth/password', {
+                    method: 'PUT',
+                    body: JSON.stringify({ currentPassword, newPassword })
+                });
+                el.passwordForm.reset();
+                showToast(res.message || 'Şifreniz güncellendi.');
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }, 'Güncelleniyor...');
     });
 
     el.createBackupBtn.addEventListener('click', async () => {
-        try {
-            const res = await apiFetch('/api/admin/settings/backup', { method: 'POST' });
-            renderBackupsTable(res.backups);
-            showToast(`Yedek oluşturuldu: ${res.backup.filename}`);
-        } catch (err) {
-            showToast(err.message, 'error');
-        }
+        await withBusyButton(el.createBackupBtn, async () => {
+            try {
+                const res = await apiFetch('/api/admin/settings/backup', { method: 'POST' });
+                renderBackupsTable(res.backups);
+                showToast(`Yedek oluşturuldu: ${res.backup.filename}`);
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }, 'Yedekleniyor...');
     });
 
     el.restoreUploadBtn.addEventListener('click', () => {
@@ -1345,6 +1444,9 @@
         if (e.key === 'Escape') {
             closeCrudModal();
             closeConfirmModal();
+            if (el.sidebar.classList.contains('open')) {
+                toggleSidebar(false);
+            }
         }
     });
 

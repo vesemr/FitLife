@@ -17,6 +17,8 @@
     let aktifKategori = 'hepsi';
     let programDataMap = new Map();
     const seciliProgramAnahtarlari = new Set();
+    let sonOdaklananEleman = null;
+    let iletisimKapali = false;
 
     function kartAnahtari(kart) {
         return kart.getAttribute('data-program-id') || kart.querySelector('h3')?.textContent.trim() || '';
@@ -48,7 +50,12 @@
             const baslik = kart.querySelector('h3')?.textContent || '';
             const aciklama = kart.querySelector('p')?.textContent || '';
             const detay = kart.getAttribute('data-detay') || '';
-            const aramaMetni = `${baslik} ${aciklama} ${detay}`.toLocaleLowerCase('tr-TR');
+            const prgId = kart.getAttribute('data-program-id');
+            const prg = prgId ? programDataMap.get(prgId) : null;
+            const egzersizAdlari = prg && Array.isArray(prg.exercises)
+                ? prg.exercises.map((ex) => ex.name).join(' ')
+                : '';
+            const aramaMetni = `${baslik} ${aciklama} ${detay} ${egzersizAdlari}`.toLocaleLowerCase('tr-TR');
 
             const kategoriUyuyor = aktifKategori === 'hepsi' || kartKategori === aktifKategori;
             const aramaUyuyor = !arananMetin || aramaMetni.includes(arananMetin);
@@ -61,6 +68,9 @@
             }
         });
 
+        sonucYokMesaji.textContent = kartlar.length === 0
+            ? 'Henüz yayınlanmış antrenman programı bulunmamaktadır.'
+            : 'Aradığınız kritere uygun antrenman bulunamadı.';
         sonucYokMesaji.classList.toggle('gizli', gorunenKartSayisi > 0);
     }
 
@@ -70,6 +80,7 @@
         filtreKonteyner.textContent = '';
         const allBtn = document.createElement('button');
         allBtn.className = 'filtre-btn aktif';
+        allBtn.type = 'button';
         allBtn.setAttribute('data-kategori', 'hepsi');
         allBtn.textContent = 'Tümü';
         filtreKonteyner.appendChild(allBtn);
@@ -77,6 +88,7 @@
         categories.forEach((cat) => {
             const btn = document.createElement('button');
             btn.className = 'filtre-btn';
+            btn.type = 'button';
             btn.setAttribute('data-kategori', cat.slug);
             btn.textContent = cat.name;
             filtreKonteyner.appendChild(btn);
@@ -135,6 +147,14 @@
         if (!nutritionCardsEl || !Array.isArray(items)) return;
         nutritionCardsEl.textContent = '';
 
+        if (items.length === 0) {
+            const empty = document.createElement('p');
+            empty.className = 'empty-note';
+            empty.textContent = 'Henüz yayınlanmış beslenme içeriği bulunmamaktadır.';
+            nutritionCardsEl.appendChild(empty);
+            return;
+        }
+
         items.forEach((item) => {
             const card = document.createElement('div');
             card.className = 'card';
@@ -178,6 +198,7 @@
         }
 
         const contactClosed = settings?.allow_public_contact === 'false';
+        iletisimKapali = contactClosed;
         if (iletisimFormu) {
             iletisimFormu.querySelectorAll('input, textarea, button').forEach((ctrl) => {
                 ctrl.disabled = contactClosed;
@@ -195,11 +216,18 @@
 
         if (!contents) return;
 
+        const setTextById = (id, text) => {
+            const node = document.getElementById(id);
+            if (node && text !== undefined && text !== null) {
+                node.textContent = text;
+            }
+        };
+
         if (contents.hero) {
-            document.getElementById('heroTitle').textContent = contents.hero.title;
-            document.getElementById('heroSubtitle').textContent = contents.hero.body;
+            setTextById('heroTitle', contents.hero.title);
+            setTextById('heroSubtitle', contents.hero.body);
             if (contents.hero.ctaText) {
-                document.getElementById('heroCta').textContent = contents.hero.ctaText;
+                setTextById('heroCta', contents.hero.ctaText);
             }
         }
         if (contents.workouts_intro) {
@@ -213,8 +241,8 @@
             }
         }
         if (contents.nutrition_intro) {
-            document.getElementById('nutritionHeading').textContent = contents.nutrition_intro.title;
-            document.getElementById('nutritionIntro').textContent = contents.nutrition_intro.body;
+            setTextById('nutritionHeading', contents.nutrition_intro.title);
+            setTextById('nutritionIntro', contents.nutrition_intro.body);
         }
         if (contents.contact_intro) {
             const contactHeading = document.getElementById('contactHeading');
@@ -231,7 +259,7 @@
             }
         }
         if (contents.footer) {
-            document.getElementById('footerText').textContent = contents.footer.body;
+            setTextById('footerText', contents.footer.body);
         }
     }
 
@@ -298,8 +326,10 @@
             }
 
             modalEgzersizListesi.scrollTop = 0;
+            sonOdaklananEleman = detayBtn;
             modal.classList.remove('gizli');
             document.body.classList.add('modal-acik');
+            modalKapat.focus();
         }
     });
 
@@ -311,6 +341,10 @@
     function kapatModal() {
         modal.classList.add('gizli');
         document.body.classList.remove('modal-acik');
+        if (sonOdaklananEleman && typeof sonOdaklananEleman.focus === 'function') {
+            sonOdaklananEleman.focus();
+            sonOdaklananEleman = null;
+        }
     }
 
     modalKapat.addEventListener('click', kapatModal);
@@ -325,11 +359,19 @@
 
     iletisimFormu.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (iletisimKapali) return;
         iletisimDurum.className = 'form-durum gizli';
 
+        const submitBtn = document.getElementById('contactSubmitBtn');
+        const originalText = submitBtn ? submitBtn.textContent : 'Gönder';
         const isim = document.getElementById('isim').value.trim();
         const email = document.getElementById('email').value.trim();
         const mesaj = document.getElementById('mesaj').value.trim();
+
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Gönderiliyor...';
+        }
 
         try {
             const response = await fetch('/api/public/contact', {
@@ -337,16 +379,22 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ isim, email, mesaj })
             });
-            const data = await response.json();
+            const contentType = response.headers.get('content-type') || '';
+            const data = contentType.includes('application/json') ? await response.json() : {};
             if (!response.ok) {
                 throw new Error(data.error || 'Mesaj gönderilemedi.');
             }
-            iletisimDurum.textContent = data.message;
+            iletisimDurum.textContent = data.message || 'Mesajınız başarıyla kaydedildi.';
             iletisimDurum.className = 'form-durum basarili';
             iletisimFormu.reset();
         } catch (err) {
-            iletisimDurum.textContent = err.message;
+            iletisimDurum.textContent = err.message || 'Mesaj gönderilirken bir hata oluştu.';
             iletisimDurum.className = 'form-durum hata';
+        } finally {
+            if (submitBtn) {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = iletisimKapali;
+            }
         }
     });
 

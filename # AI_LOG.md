@@ -66,3 +66,27 @@
 * İstenirse ana site ziyaretçileri için kişisel program kaydetme amaçlı üye girişi/profil modülü eklenmesi.
 * Üretim (production) ortamı için HTTPS ters vekil (Nginx/Caddy) ve `.env` tabanlı ortam yapılandırması tanımlanması.
 
+---
+
+## Tarih: 23.12.2026 (Kod Kalitesi, Güvenlik, Uç Durumlar ve UI/UX İyileştirmesi)
+
+**Amaç:** Mevcut FitLife mimarisini, dosya yapısını, veritabanını ve karanlık tema tasarım kimliğini bozmadan; güvenlik, giriş doğrulama, uç durumlar, erişilebilirlik ve mobil uyumluluk alanlarında cerrahi iyileştirmeler yapmak.
+
+### Yapılan İyileştirmeler
+1. **Backend Güvenlik ve Doğrulama:**
+   * `server/security.js`: `PUT /api/auth/password` rotası CSRF `X-Requested-With: FitLifeAdmin` başlık doğrulamasına dahil edildi.
+   * `server/routes/auth.js`: `PUT /api/auth/password` uç noktasına `authRateLimiter` hız sınırlaması eklendi.
+   * `server/app.js`: Global hata yakalayıcıda `entity.too.large` hataları için `413` durum kodu ve Türkçe hata mesajı tanımlandı.
+   * `server/routes/admin.js`: `PUT /api/admin/contents/:id` rotasında boş `content_key` engeli eklendi; kategori `display_order` (`0–9999`) ve program `duration_minutes` (`5–600`) aralık kontrolleri doğrulandı.
+2. **Ana Site (`index.html`, `style.css`, `script.js`):**
+   * Arama ve iletişim formu alanlarına `aria-label` eklendi; dinamik filtre butonlarına `type="button"` tanımlandı.
+   * İletişim formunda çift gönderim koruması ve JSON dışı yanıt güvenliği eklendi; boş program/beslenme durumları ve bağlı egzersiz araması iyileştirildi.
+   * Detay modalı için klavye odak yönetimi, `:focus-visible`, `button:disabled`, uzun metin sarma (`overflow-wrap`) ve mobil dikey boşluk dengesi eklendi.
+3. **Admin Paneli (`admin.css`, `admin.js`):**
+   * `Gelen Mesajlar` modülünde uzun mesajların tamamının okunabilmesi için **Oku** (mesaj detayı + tek tıkla okundu işaretleme) desteği eklendi.
+   * Kullanılmayan `state.currentItems` temizlendi; Dashboard tabloları için boş durum mesajları, form/işlem butonları için çift tıklama koruması (`withBusyButton`), `restore-upload` için güvenli yanıt ayrıştırma, modal açıkken `body.modal-acik` kaydırma kilidi ve `ESC` ile mobil sidebar kapatma eklendi.
+   * `:focus-visible`, pasif buton stilleri ve mobil kırılımda (`<= 900px`) tek sütunlu `.charts-grid`, `.user-pill` kısaltma ve `.toast-container` taşma düzeltmeleri yapıldı.
+4. **Doğrulama:**
+   * `server/tests/api.test.js` dosyasına yeni güvenlik/doğrulama kontrollerini kapsayan **Test 15** eklendi; `npm test` ile **15/15** testin geçtiği doğrulandı.
+
+

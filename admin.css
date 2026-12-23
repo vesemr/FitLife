@@ -11,6 +11,10 @@ body {
     min-height: 100vh;
 }
 
+body.modal-acik {
+    overflow: hidden;
+}
+
 .gizli {
     display: none !important;
 }
@@ -152,7 +156,7 @@ button,
     font-size: 14px;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
     background-color: #269c3b;
 }
 
@@ -164,7 +168,7 @@ button,
     font-size: 14px;
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover:not(:disabled) {
     background-color: #383838;
 }
 
@@ -176,8 +180,22 @@ button,
     font-size: 14px;
 }
 
-.btn-danger:hover {
+.btn-danger:hover:not(:disabled) {
     background-color: #c23535;
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled,
+.btn-danger:disabled,
+.btn-danger-sm:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid #39d353;
+    outline-offset: 2px;
 }
 
 .btn-outline-sm {
@@ -358,6 +376,10 @@ button,
     border-radius: 20px;
     font-size: 13px;
     font-weight: bold;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .main-content {
@@ -706,6 +728,8 @@ button,
     color: #ddd;
     line-height: 1.5;
     font-size: 14px;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
 }
 
 /* Toasts */
@@ -768,6 +792,31 @@ button,
 
     .topbar {
         padding: 14px 16px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .user-pill {
+        max-width: 150px;
+    }
+
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .backup-actions-bar {
+        width: 100%;
+    }
+
+    .backup-actions-bar input[type="file"] {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .toast-container {
+        left: 14px;
+        right: 14px;
+        max-width: none;
     }
 
     .form-fields-grid {

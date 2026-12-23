@@ -557,4 +557,67 @@ describe('FitLife Backend, Security & Admin Integration Tests', () => {
         const resBytes = Buffer.from(await faviconRes.arrayBuffer());
         assert.equal(resBytes.length, faviconPng.length);
     });
+
+    it('15. Password CSRF guard, range validations, empty content_key guard and 413 payload limit work', async () => {
+        const loginRes = await request('/api/auth/login', {
+            method: 'POST',
+            body: { identifier: 'admin1', password: 'StrongPass123' }
+        });
+        assert.equal(loginRes.status, 200);
+        const cookie = loginRes.setCookie.split(';')[0];
+        const adminHeaders = { 'X-Requested-With': 'FitLifeAdmin' };
+
+        // PUT /api/auth/password without CSRF header -> 403
+        const pwNoCsrf = await request('/api/auth/password', {
+            method: 'PUT',
+            cookie,
+            body: { currentPassword: 'StrongPass123', newPassword: 'NewStrongPass123' }
+        });
+        assert.equal(pwNoCsrf.status, 403);
+
+        // Category display_order out of range -> 400
+        const badOrderCat = await request('/api/admin/categories', {
+            method: 'POST',
+            cookie,
+            headers: adminHeaders,
+            body: { name: 'Geçersiz Sıra', description: 'Açıklama metni', display_order: -5 }
+        });
+        assert.equal(badOrderCat.status, 400);
+
+        // Program duration_minutes out of range -> 400
+        const cats = await request('/api/admin/categories/all', { cookie });
+        const catId = cats.data.items[0].id;
+        const badDurPrg = await request('/api/admin/programs', {
+            method: 'POST',
+            cookie,
+            headers: adminHeaders,
+            body: {
+                title: 'Aşırı Uzun Program',
+                category_id: catId,
+                description: 'Test açıklaması uzun.',
+                detail_text: 'Detay bilgisi burada.',
+                difficulty: 'Orta',
+                duration_minutes: 999
+            }
+        });
+        assert.equal(badDurPrg.status, 400);
+
+        // PUT /api/admin/contents/:id with symbol-only content_key -> 400
+        const contentsRes = await request('/api/admin/contents', { cookie });
+        const firstContent = contentsRes.data.items[0];
+        const badKeyContent = await request(`/api/admin/contents/${firstContent.id}`, {
+            method: 'PUT',
+            cookie,
+            headers: adminHeaders,
+            body: { ...firstContent, content_key: '---' }
+        });
+        assert.equal(badKeyContent.status, 400);
+
+        // Oversized JSON payload (> 256kb) -> 413
+        const bigPayloadRes = await request('/api/public/contact', {
+            method: 'POST',
+            body: { isim: 'Test', email: 'test@example.com', mesaj: 'A'.repeat(300 * 1024) }
+        });
+        assert.equal(bigPayloadRes.status, 413);
+    });
 });

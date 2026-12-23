@@ -77,6 +77,9 @@ function createApp(options = {}) {
         if (err && err.type === 'entity.parse.failed') {
             return res.status(400).json({ error: 'Geçersiz JSON gövdesi.' });
         }
+        if (err && err.type === 'entity.too.large') {
+            return res.status(413).json({ error: 'Gönderilen veri boyutu izin verilen sınırı aşıyor.' });
+        }
         console.error('[FitLife Server Error]', err);
         return res.status(500).json({ error: 'Sunucu hatası oluştu. Lütfen daha sonra tekrar deneyin.' });
     });

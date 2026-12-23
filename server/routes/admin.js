@@ -216,7 +216,13 @@ function createAdminRouter(db, { backupDir } = {}) {
             const slug = toSlug(rawSlug || name);
             if (!slug) throw new HttpError(400, 'Geçerli bir kategori slug değeri girin.');
             const description = requireText(req.body.description, 'Açıklama', { min: 3, max: 300 });
-            const displayOrder = Number.isInteger(Number(req.body.display_order)) ? Number(req.body.display_order) : 0;
+            const rawOrder = req.body.display_order === undefined || req.body.display_order === null || req.body.display_order === ''
+                ? 0
+                : Number(req.body.display_order);
+            if (!Number.isInteger(rawOrder) || rawOrder < 0 || rawOrder > 9999) {
+                throw new HttpError(400, 'Görüntüleme sırası 0 ile 9999 arasında tam sayı olmalıdır.');
+            }
+            const displayOrder = rawOrder;
             const isActive = toBooleanInt(req.body.is_active, 1);
 
             const ts = nowIso();
@@ -246,7 +252,13 @@ function createAdminRouter(db, { backupDir } = {}) {
             const slug = toSlug(optionalText(req.body.slug, { max: 60 }) || name);
             if (!slug) throw new HttpError(400, 'Geçerli bir kategori slug değeri girin.');
             const description = requireText(req.body.description, 'Açıklama', { min: 3, max: 300 });
-            const displayOrder = Number.isInteger(Number(req.body.display_order)) ? Number(req.body.display_order) : 0;
+            const rawOrder = req.body.display_order === undefined || req.body.display_order === null || req.body.display_order === ''
+                ? 0
+                : Number(req.body.display_order);
+            if (!Number.isInteger(rawOrder) || rawOrder < 0 || rawOrder > 9999) {
+                throw new HttpError(400, 'Görüntüleme sırası 0 ile 9999 arasında tam sayı olmalıdır.');
+            }
+            const displayOrder = rawOrder;
             const isActive = toBooleanInt(req.body.is_active, 1);
 
             db.prepare(`
@@ -437,6 +449,9 @@ function createAdminRouter(db, { backupDir } = {}) {
             const detailText = requireText(req.body.detail_text, 'Set ve detay bilgisi', { min: 5, max: 500 });
             const difficulty = requireText(req.body.difficulty, 'Zorluk seviyesi', { min: 2, max: 30 });
             const durationMinutes = parsePositiveInt(req.body.duration_minutes ?? 45, 'Süre (dk)');
+            if (durationMinutes < 5 || durationMinutes > 600) {
+                throw new HttpError(400, 'Süre (dk) 5 ile 600 arasında olmalıdır.');
+            }
             const isActive = toBooleanInt(req.body.is_active, 1);
 
             const code = nextEntityCode(db, 'workout_programs', 'PRG');
@@ -468,6 +483,9 @@ function createAdminRouter(db, { backupDir } = {}) {
             const detailText = requireText(req.body.detail_text, 'Set ve detay bilgisi', { min: 5, max: 500 });
             const difficulty = requireText(req.body.difficulty, 'Zorluk seviyesi', { min: 2, max: 30 });
             const durationMinutes = parsePositiveInt(req.body.duration_minutes ?? 45, 'Süre (dk)');
+            if (durationMinutes < 5 || durationMinutes > 600) {
+                throw new HttpError(400, 'Süre (dk) 5 ile 600 arasında olmalıdır.');
+            }
             const isActive = toBooleanInt(req.body.is_active, 1);
 
             db.prepare(`
@@ -654,6 +672,7 @@ function createAdminRouter(db, { backupDir } = {}) {
             if (!existing) throw new HttpError(404, 'İçerik bulunamadı.');
 
             const contentKey = toSlug(requireText(req.body.content_key || existing.content_key, 'İçerik anahtarı', { min: 2, max: 60 })).replace(/-/g, '_');
+            if (!contentKey) throw new HttpError(400, 'Geçerli bir içerik anahtarı girin.');
             const section = requireText(req.body.section, 'Bölüm adı', { min: 2, max: 80 });
             const title = requireText(req.body.title, 'Başlık', { min: 2, max: 150 });
             const body = requireText(req.body.body, 'İçerik metni', { min: 3, max: 1500 });

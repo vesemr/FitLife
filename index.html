@@ -43,7 +43,7 @@
 
         <!-- Arama ve Filtreleme Alanı -->
         <div class="kontrol-paneli">
-            <input type="text" id="aramaKutusu" placeholder="Bölge veya hareket ara (örn: Bench, Squat)...">
+            <input type="text" id="aramaKutusu" aria-label="Bölge veya hareket ara" placeholder="Bölge veya hareket ara (örn: Bench, Squat)...">
             
             <div class="filtre-butonlari">
                 <button class="filtre-btn aktif" data-kategori="hepsi" type="button">Tümü</button>
@@ -124,9 +124,9 @@
         <h2 id="contactHeading">Bize Ulaşın</h2>
         <p id="contactIntro" class="section-intro">Soruların veya program önerilerin için bize mesaj gönderebilirsin.</p>
         <form id="iletisimFormu">
-            <input type="text" id="isim" placeholder="Adınız" required minlength="2" maxlength="100">
-            <input type="email" id="email" placeholder="E-posta adresiniz" required maxlength="180">
-            <textarea id="mesaj" placeholder="Mesajınız" required minlength="5" maxlength="2000"></textarea>
+            <input type="text" id="isim" aria-label="Adınız" placeholder="Adınız" required minlength="2" maxlength="100">
+            <input type="email" id="email" aria-label="E-posta adresiniz" placeholder="E-posta adresiniz" required maxlength="180">
+            <textarea id="mesaj" aria-label="Mesajınız" placeholder="Mesajınız" required minlength="5" maxlength="2000"></textarea>
             <button id="contactSubmitBtn" type="submit">Gönder</button>
             <p id="iletisimDurum" class="form-durum gizli" role="status"></p>
         </form>

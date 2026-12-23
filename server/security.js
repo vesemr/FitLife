@@ -142,7 +142,7 @@ function csrfProtection(req, res, next) {
     }
 
     const fullPath = (req.originalUrl || req.url || '').split('?')[0];
-    if (fullPath.startsWith('/api/admin') || fullPath === '/api/auth/logout') {
+    if (fullPath.startsWith('/api/admin') || fullPath === '/api/auth/logout' || fullPath === '/api/auth/password') {
         if (req.headers['x-requested-with'] !== 'FitLifeAdmin') {
             return res.status(403).json({ error: 'CSRF güvenlik başlığı eksik.' });
         }
