@@ -8,7 +8,7 @@
 
 ### Kullanıcı Arayüzü (`index.html`)
 * **Canlı Veritabanı Entegrasyonu:** Kategoriler, antrenman programları, bağlı egzersizler, beslenme kartları, sayfa metinleri ve duyuru bandı SQLite veritabanından dinamik olarak yüklenir.
-* **Türkçe Duyarlı Antrenman Arama:** Egzersiz veya program adı, açıklaması ve detayları arasında anlık arama yapabilme.
+* **Türkçe Duyarlı Antrenman Arama:** Program başlığı, açıklaması, detayları ve bağlı egzersiz adları arasında anlık arama yapabilme.
 * **Dinamik Kategori Filtreleme:** Yönetim panelinde tanımlanan aktif kategorilere göre (`Tümü`, `Üst Vücut`, `Kol`, `Alt Vücut` ve sonradan eklenenler) tek tıkla filtreleme.
 * **Canlı Program Oluşturucu:** `+ Programıma Ekle` butonuyla kişisel program seçimi, canlı sayaç ve tek tuşla sıfırlama.
 * **Detay Modalı:** Her programın set/tekrar/dinlenme bilgisini ve programa bağlı egzersizleri açılır pencerede görüntüleme (`ESC` ile kapatma destekli).
@@ -41,6 +41,7 @@ FitLife/
 ├── admin.html                    # Admin Paneli arayüzü
 ├── admin.css                     # Admin Paneli stilleri
 ├── admin.js                      # Admin Paneli CRUD, grafik, ayar ve yedekleme mantığı
+├── favicon.png                   # Site ve Admin Paneli ikonu
 ├── package.json                  # Bağımlılıklar ve npm scriptleri
 ├── package-lock.json             # Kilitli bağımlılık sürümleri
 ├── render.yaml                   # Render Blueprint (Starter + Persistent Disk) yapılandırması
@@ -124,7 +125,7 @@ Güvenlik gereği kaynak kodda sabitlenmiş hiçbir yönetici kullanıcı adı v
 | **Beslenme Yönetimi** | Kod, başlık, etiket, kalori, makro/protein bilgisi, özet, öneri, aktiflik (Ana sitedeki Beslenme kartlarını yönetir) |
 | **Kategori Yönetimi** | Ad, slug, açıklama, sıra numarası, aktiflik (Bağlı program/egzersiz varken silmeyi engelleyen bütünlük koruması) |
 | **İçerik Yönetimi** | Anahtar, bölüm, başlık, içerik metni, buton metni, yayın durumu (`published`/`draft`) |
-| **Gelen Mesajlar** | Ana sitedeki iletişim formundan gelen mesajları listeleme, arama, okundu/okunmadı işaretleme ve silme |
+| **Gelen Mesajlar** | Ana sitedeki iletişim formundan gelen mesajları listeleme, arama, tam metin okuma, okundu/okunmadı işaretleme ve silme |
 | **Kullanıcı Yönetimi** | Kullanıcı adı, ad soyad, e-posta, rol (`admin`/`editor`/`member`), şifre, durum (Son aktif admini silme/düşürme engeli) |
 | **Admin Ayarları** | Site başlığı, iletişim e-postası, duyuru bandı, form durumu, şifre değiştirme ve SQLite yedekleme/geri yükleme |
 
@@ -140,7 +141,8 @@ Güvenlik gereği kaynak kodda sabitlenmiş hiçbir yönetici kullanıcı adı v
 * `GET /api/auth/me` — Oturum açmış kullanıcı bilgilerini döner.
 * `PUT /api/auth/password` — Mevcut şifreyi doğrulayarak şifre günceller.
 
-### Genel Kullanıcı API'si (`/api/public`)
+### Genel Kullanıcı API'si (`/api/public` ve `/health`)
+* `GET /health` — Sunucu ve SQLite veritabanı bağlantı durumunu döner.
 * `GET /api/public/home` — Ana site için aktif kategorileri, programları, egzersizleri, beslenme kartlarını, yayınlanmış içerikleri ve genel ayarları döner.
 * `POST /api/public/contact` — İletişim formu mesajını doğrulayıp `contact_messages` tablosuna kaydeder.
 
@@ -164,10 +166,10 @@ Güvenlik gereği kaynak kodda sabitlenmiş hiçbir yönetici kullanıcı adı v
 ## 8. Güvenlik Önlemleri
 
 * **Parola Güvenliği:** Her kullanıcı için 16 bayt rastgele tuz (`salt`) ile `scrypt` hashleme ve `timingSafeEqual` doğrulama.
-* **Oturum Yönetimi:** 32 bayt rastgele tokenın `SHA-256` özeti `sessions` tablosunda tutulur; tarayıcıya `HttpOnly; SameSite=Lax` çerez olarak gönderilir.
+* **Oturum Yönetimi:** 32 bayt rastgele tokenın `HMAC-SHA256` (`SESSION_SECRET` tanımlıysa) veya `SHA-256` özeti `sessions` tablosunda tutulur; tarayıcıya `HttpOnly; SameSite=Lax` (HTTPS/üretim ortamında ek olarak `Secure`) çerez olarak gönderilir.
 * **Yetkilendirme:** Tüm `/api/admin/*` uç noktaları `requireAdmin` middleware'i ile korunur; `member` veya `editor` rolleri yönetim paneline giremez.
-* **CSRF Koruması:** Durum değiştiren isteklerde `Origin`/`Host` eşleşmesi ve `/api/admin/*` ile `/logout` için `X-Requested-With: FitLifeAdmin` başlığı zorunludur.
-* **SQL Injection ve XSS Koruması:** Tüm SQL sorguları parametreli prepared statement kullanır; arayüzde kullanıcı verileri `textContent` ile basılır ve sıkı `Content-Security-Policy` uygulanır.
+* **CSRF ve Hız Sınırlama:** Durum değiştiren isteklerde `Origin`/`Host` eşleşmesi ve `/api/admin/*`, `/api/auth/logout` ile `/api/auth/password` için `X-Requested-With: FitLifeAdmin` başlığı zorunludur; giriş, kurulum, şifre güncelleme ve iletişim formu uç noktaları hız sınırlama (rate limiting) ile korunur.
+* **SQL Injection, XSS ve Boyut Koruması:** Tüm SQL sorguları parametreli prepared statement kullanır; arayüzde kullanıcı verileri `textContent` ile basılır, sıkı `Content-Security-Policy` uygulanır ve istek boyut sınırları (`256 KB` JSON, `15 MB` yedek yükleme) aşıldığında `413` hatası dönülür.
 * **Dosya Gizliliği:** Sunucu yalnızca herkese açık frontend dosyalarını servis eder; `server/`, `data/`, `.git/` ve `package.json` HTTP üzerinden erişilemez (`404`).
 
 ---
