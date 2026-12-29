@@ -1,0 +1,446 @@
+{
+  "categories": [
+    {
+      "id": 1,
+      "slug": "ust-vucut",
+      "name": "Üst Vücut",
+      "description": "Göğüs, sırt ve omuz kas gruplarına yönelik programlar.",
+      "display_order": 1
+    },
+    {
+      "id": 2,
+      "slug": "kol",
+      "name": "Kol",
+      "description": "Biceps ve triceps gelişimi odaklı antrenmanlar.",
+      "display_order": 2
+    },
+    {
+      "id": 3,
+      "slug": "alt-vucut",
+      "name": "Alt Vücut",
+      "description": "Bacak ve kalça kuvvetini artıran temel hareketler.",
+      "display_order": 3
+    }
+  ],
+  "programs": [
+    {
+      "id": 1,
+      "code": "PRG-001",
+      "title": "Göğüs Antrenmanı",
+      "description": "Barbell Bench Press, Şınav ve Incline Dumbbell Press egzersizleri.",
+      "detail_text": "4 Set x 8-10 Tekrar | Set arası 90 sn dinlenme. Ağırlığı kontrollü indir.",
+      "difficulty": "Orta",
+      "duration_minutes": 45,
+      "category_id": 1,
+      "category_slug": "ust-vucut",
+      "category_name": "Üst Vücut",
+      "exercises": [
+        {
+          "id": 1,
+          "code": "EX-001",
+          "name": "Barbell Bench Press",
+          "muscleGroup": "Göğüs",
+          "difficulty": "Orta",
+          "equipment": "Barbell & Bench",
+          "setsReps": "4 Set x 8-10 Tekrar",
+          "instructions": "Omuzları sehpaya sabitle, barı göğüs ortasına kontrollü indirip it."
+        },
+        {
+          "id": 2,
+          "code": "EX-002",
+          "name": "Incline Dumbbell Press",
+          "muscleGroup": "Üst Göğüs",
+          "difficulty": "Orta",
+          "equipment": "Dumbbell & Eğik Sehpa",
+          "setsReps": "3 Set x 10-12 Tekrar",
+          "instructions": "30 derece eğimli sehpada üst göğüs odaklı kontrollü itiş yap."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "code": "PRG-002",
+      "title": "Sırt Antrenmanı",
+      "description": "Barbell Row, Lat Pulldown ve Seated Cable Row hareketleri.",
+      "detail_text": "4 Set x 10-12 Tekrar | Kürek kemiklerini sıkarak çekiş yap.",
+      "difficulty": "Orta",
+      "duration_minutes": 50,
+      "category_id": 1,
+      "category_slug": "ust-vucut",
+      "category_name": "Üst Vücut",
+      "exercises": [
+        {
+          "id": 3,
+          "code": "EX-003",
+          "name": "Barbell Row",
+          "muscleGroup": "Sırt",
+          "difficulty": "Orta",
+          "equipment": "Barbell",
+          "setsReps": "4 Set x 10 Tekrar",
+          "instructions": "Gövdeyi 45 derece öne eğip bel düzlüğünü bozmadan barı karın hizasına çek."
+        },
+        {
+          "id": 4,
+          "code": "EX-004",
+          "name": "Lat Pulldown",
+          "muscleGroup": "Kanat / Sırt",
+          "difficulty": "Başlangıç",
+          "equipment": "Kablo İstasyonu",
+          "setsReps": "4 Set x 10-12 Tekrar",
+          "instructions": "Geniş tutuşla kürek kemiklerini aşağı ve birbirine doğru sıkıştır."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "code": "PRG-003",
+      "title": "Omuz Antrenmanı",
+      "description": "Overhead Press, Lateral Raise ve Face Pull egzersizleri.",
+      "detail_text": "3 Set x 12-15 Tekrar | Omuz başlarını yakmak için düşük ağırlık yüksek form.",
+      "difficulty": "Başlangıç",
+      "duration_minutes": 40,
+      "category_id": 1,
+      "category_slug": "ust-vucut",
+      "category_name": "Üst Vücut",
+      "exercises": [
+        {
+          "id": 5,
+          "code": "EX-005",
+          "name": "Overhead Press",
+          "muscleGroup": "Ön & Yan Omuz",
+          "difficulty": "Orta",
+          "equipment": "Barbell / Dumbbell",
+          "setsReps": "3 Set x 10 Tekrar",
+          "instructions": "Core bölgesini sıkı tutarak ağırlığı baş üstüne düz eksende kaldır."
+        },
+        {
+          "id": 6,
+          "code": "EX-006",
+          "name": "Lateral Raise",
+          "muscleGroup": "Yan Omuz",
+          "difficulty": "Başlangıç",
+          "equipment": "Dumbbell",
+          "setsReps": "3 Set x 12-15 Tekrar",
+          "instructions": "Dirsekleri hafif bükülü tutup kolları omuz hizasına kadar kontrollü aç."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "code": "PRG-004",
+      "title": "Ön Kol (Biceps)",
+      "description": "Barbell Curl, Hammer Curl ve Concentration Curl hareketleri.",
+      "detail_text": "3 Set x 10-12 Tekrar | Dirsekleri sabit tutarak sadece ön kolu çalıştır.",
+      "difficulty": "Başlangıç",
+      "duration_minutes": 30,
+      "category_id": 2,
+      "category_slug": "kol",
+      "category_name": "Kol",
+      "exercises": [
+        {
+          "id": 7,
+          "code": "EX-007",
+          "name": "Barbell Curl",
+          "muscleGroup": "Biceps",
+          "difficulty": "Başlangıç",
+          "equipment": "Barbell",
+          "setsReps": "3 Set x 10-12 Tekrar",
+          "instructions": "Dirsekleri gövde yanında sabit tutup belden ivme almadan bük."
+        },
+        {
+          "id": 8,
+          "code": "EX-008",
+          "name": "Hammer Curl",
+          "muscleGroup": "Biceps & Ön Kol",
+          "difficulty": "Başlangıç",
+          "equipment": "Dumbbell",
+          "setsReps": "3 Set x 12 Tekrar",
+          "instructions": "Nötr tutuşla bileği düz tutarak kontrollü kaldırıp indir."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "code": "PRG-005",
+      "title": "Arka Kol (Triceps)",
+      "description": "Triceps Pushdown, Skullcrusher ve Dips egzersizleri.",
+      "detail_text": "3 Set x 12 Tekrar | Tepe noktada kası 1 saniye sık.",
+      "difficulty": "Orta",
+      "duration_minutes": 30,
+      "category_id": 2,
+      "category_slug": "kol",
+      "category_name": "Kol",
+      "exercises": [
+        {
+          "id": 9,
+          "code": "EX-009",
+          "name": "Triceps Pushdown",
+          "muscleGroup": "Triceps",
+          "difficulty": "Başlangıç",
+          "equipment": "Kablo & Halat",
+          "setsReps": "3 Set x 12 Tekrar",
+          "instructions": "Üst kolları sabitleyip alt noktada halatı hafifçe yana açarak sık."
+        },
+        {
+          "id": 10,
+          "code": "EX-010",
+          "name": "Dips",
+          "muscleGroup": "Triceps & Alt Göğüs",
+          "difficulty": "Orta",
+          "equipment": "Paralel Bar",
+          "setsReps": "3 Set x 10-12 Tekrar",
+          "instructions": "Gövdeyi dik tutup dirsekleri arkaya kırarak arka kolu hedefle."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "code": "PRG-006",
+      "title": "Bacak Antrenmanı",
+      "description": "Squat, Leg Press, Romanian Deadlift ve Lunge hareketleri.",
+      "detail_text": "4 Set x 8-10 Tekrar | Set arası 2 dakika dinlenme. Derinlik ve form öncelikli.",
+      "difficulty": "İleri",
+      "duration_minutes": 60,
+      "category_id": 3,
+      "category_slug": "alt-vucut",
+      "category_name": "Alt Vücut",
+      "exercises": [
+        {
+          "id": 11,
+          "code": "EX-011",
+          "name": "Barbell Back Squat",
+          "muscleGroup": "Quadriceps & Kalça",
+          "difficulty": "İleri",
+          "equipment": "Barbell & Rack",
+          "setsReps": "4 Set x 8-10 Tekrar",
+          "instructions": "Topuklar yerde sabit, dizler ayak ucu yönünde paralel derinliğe in."
+        },
+        {
+          "id": 12,
+          "code": "EX-012",
+          "name": "Romanian Deadlift",
+          "muscleGroup": "Arka Bacak & Kalça",
+          "difficulty": "Orta",
+          "equipment": "Barbell / Dumbbell",
+          "setsReps": "4 Set x 10 Tekrar",
+          "instructions": "Kalçayı geriye iterek hamstring esnemesini hissedip patlayıcı kalk."
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": 1,
+      "code": "EX-001",
+      "name": "Barbell Bench Press",
+      "muscle_group": "Göğüs",
+      "difficulty": "Orta",
+      "equipment": "Barbell & Bench",
+      "sets_reps": "4 Set x 8-10 Tekrar",
+      "instructions": "Omuzları sehpaya sabitle, barı göğüs ortasına kontrollü indirip it.",
+      "category_slug": "ust-vucut",
+      "category_name": "Üst Vücut"
+    },
+    {
+      "id": 2,
+      "code": "EX-002",
+      "name": "Incline Dumbbell Press",
+      "muscle_group": "Üst Göğüs",
+      "difficulty": "Orta",
+      "equipment": "Dumbbell & Eğik Sehpa",
+      "sets_reps": "3 Set x 10-12 Tekrar",
+      "instructions": "30 derece eğimli sehpada üst göğüs odaklı kontrollü itiş yap.",
+      "category_slug": "ust-vucut",
+      "category_name": "Üst Vücut"
+    },
+    {
+      "id": 3,
+      "code": "EX-003",
+      "name": "Barbell Row",
+      "muscle_group": "Sırt",
+      "difficulty": "Orta",
+      "equipment": "Barbell",
+      "sets_reps": "4 Set x 10 Tekrar",
+      "instructions": "Gövdeyi 45 derece öne eğip bel düzlüğünü bozmadan barı karın hizasına çek.",
+      "category_slug": "ust-vucut",
+      "category_name": "Üst Vücut"
+    },
+    {
+      "id": 4,
+      "code": "EX-004",
+      "name": "Lat Pulldown",
+      "muscle_group": "Kanat / Sırt",
+      "difficulty": "Başlangıç",
+      "equipment": "Kablo İstasyonu",
+      "sets_reps": "4 Set x 10-12 Tekrar",
+      "instructions": "Geniş tutuşla kürek kemiklerini aşağı ve birbirine doğru sıkıştır.",
+      "category_slug": "ust-vucut",
+      "category_name": "Üst Vücut"
+    },
+    {
+      "id": 5,
+      "code": "EX-005",
+      "name": "Overhead Press",
+      "muscle_group": "Ön & Yan Omuz",
+      "difficulty": "Orta",
+      "equipment": "Barbell / Dumbbell",
+      "sets_reps": "3 Set x 10 Tekrar",
+      "instructions": "Core bölgesini sıkı tutarak ağırlığı baş üstüne düz eksende kaldır.",
+      "category_slug": "ust-vucut",
+      "category_name": "Üst Vücut"
+    },
+    {
+      "id": 6,
+      "code": "EX-006",
+      "name": "Lateral Raise",
+      "muscle_group": "Yan Omuz",
+      "difficulty": "Başlangıç",
+      "equipment": "Dumbbell",
+      "sets_reps": "3 Set x 12-15 Tekrar",
+      "instructions": "Dirsekleri hafif bükülü tutup kolları omuz hizasına kadar kontrollü aç.",
+      "category_slug": "ust-vucut",
+      "category_name": "Üst Vücut"
+    },
+    {
+      "id": 7,
+      "code": "EX-007",
+      "name": "Barbell Curl",
+      "muscle_group": "Biceps",
+      "difficulty": "Başlangıç",
+      "equipment": "Barbell",
+      "sets_reps": "3 Set x 10-12 Tekrar",
+      "instructions": "Dirsekleri gövde yanında sabit tutup belden ivme almadan bük.",
+      "category_slug": "kol",
+      "category_name": "Kol"
+    },
+    {
+      "id": 8,
+      "code": "EX-008",
+      "name": "Hammer Curl",
+      "muscle_group": "Biceps & Ön Kol",
+      "difficulty": "Başlangıç",
+      "equipment": "Dumbbell",
+      "sets_reps": "3 Set x 12 Tekrar",
+      "instructions": "Nötr tutuşla bileği düz tutarak kontrollü kaldırıp indir.",
+      "category_slug": "kol",
+      "category_name": "Kol"
+    },
+    {
+      "id": 9,
+      "code": "EX-009",
+      "name": "Triceps Pushdown",
+      "muscle_group": "Triceps",
+      "difficulty": "Başlangıç",
+      "equipment": "Kablo & Halat",
+      "sets_reps": "3 Set x 12 Tekrar",
+      "instructions": "Üst kolları sabitleyip alt noktada halatı hafifçe yana açarak sık.",
+      "category_slug": "kol",
+      "category_name": "Kol"
+    },
+    {
+      "id": 10,
+      "code": "EX-010",
+      "name": "Dips",
+      "muscle_group": "Triceps & Alt Göğüs",
+      "difficulty": "Orta",
+      "equipment": "Paralel Bar",
+      "sets_reps": "3 Set x 10-12 Tekrar",
+      "instructions": "Gövdeyi dik tutup dirsekleri arkaya kırarak arka kolu hedefle.",
+      "category_slug": "kol",
+      "category_name": "Kol"
+    },
+    {
+      "id": 11,
+      "code": "EX-011",
+      "name": "Barbell Back Squat",
+      "muscle_group": "Quadriceps & Kalça",
+      "difficulty": "İleri",
+      "equipment": "Barbell & Rack",
+      "sets_reps": "4 Set x 8-10 Tekrar",
+      "instructions": "Topuklar yerde sabit, dizler ayak ucu yönünde paralel derinliğe in.",
+      "category_slug": "alt-vucut",
+      "category_name": "Alt Vücut"
+    },
+    {
+      "id": 12,
+      "code": "EX-012",
+      "name": "Romanian Deadlift",
+      "muscle_group": "Arka Bacak & Kalça",
+      "difficulty": "Orta",
+      "equipment": "Barbell / Dumbbell",
+      "sets_reps": "4 Set x 10 Tekrar",
+      "instructions": "Kalçayı geriye iterek hamstring esnemesini hissedip patlayıcı kalk.",
+      "category_slug": "alt-vucut",
+      "category_name": "Alt Vücut"
+    }
+  ],
+  "nutrition": [
+    {
+      "id": 1,
+      "code": "NUT-001",
+      "title": "Yüksek Proteinli Öğün Dengesi",
+      "category_tag": "Protein & Kas Onarımı",
+      "summary": "Kas gelişimi için her ana öğünde kaliteli protein ve kompleks karbonhidrat dengesi kur.",
+      "calories_info": "450-550 kcal / öğün",
+      "protein_info": "35-45 g protein",
+      "tips": "Tavuk göğsü, yumurta, lor peyniri veya baklagilleri sebzelerle birleştir."
+    },
+    {
+      "id": 2,
+      "code": "NUT-002",
+      "title": "Antrenman Öncesi ve Sonrası Yakıt",
+      "category_tag": "Performans",
+      "summary": "Antrenmandan 60-90 dk önce kompleks karbonhidrat, sonrasında hızlı sindirilen protein al.",
+      "calories_info": "300-400 kcal",
+      "protein_info": "25-35 g protein",
+      "tips": "Yulaf + muz ikilisi enerji sağlar; antrenman sonrası yeterli su ile destekle."
+    },
+    {
+      "id": 3,
+      "code": "NUT-003",
+      "title": "Hidrasyon ve Mikro Besinler",
+      "category_tag": "Toparlanma",
+      "summary": "Günlük en az 2.5-3 litre su tüketimi ve lifli yeşil sebzelerle metabolizmayı destekle.",
+      "calories_info": "Düşük Kalori",
+      "protein_info": "Vitamin & Mineral",
+      "tips": "Antrenman günlerinde her 30 dakikalık efor için ekstra 400-500 ml su ekle."
+    }
+  ],
+  "contents": {
+    "hero": {
+      "section": "Ana Sayfa (Hero)",
+      "title": "Güçlü Bir Vücut, Sağlıklı Bir Yaşam!",
+      "body": "Fitness yolculuğuna bugün başla.",
+      "ctaText": "Antrenmanları Keşfet"
+    },
+    "workouts_intro": {
+      "section": "Antrenmanlar Bölümü",
+      "title": "Antrenman Programları",
+      "body": "Hedeflediğin kas grubuna göre programını seç ve detayları incele.",
+      "ctaText": ""
+    },
+    "nutrition_intro": {
+      "section": "Beslenme Bölümü",
+      "title": "Sağlıklı Beslenme",
+      "body": "Kas gelişimi ve sağlıklı yaşam için dengeli beslen, yeterli protein al ve su tüketimini ihmal etme.",
+      "ctaText": ""
+    },
+    "contact_intro": {
+      "section": "İletişim Bölümü",
+      "title": "Bize Ulaşın",
+      "body": "Soruların veya program önerilerin için bize mesaj gönderebilirsin.",
+      "ctaText": "Gönder"
+    },
+    "footer": {
+      "section": "Alt Bilgi (Footer)",
+      "title": "FitLife",
+      "body": "© 2026 FitLife | Tüm Hakları Saklıdır.",
+      "ctaText": ""
+    }
+  },
+  "settings": {
+    "allow_public_contact": "true",
+    "maintenance_notice": "",
+    "site_title": "FitLife - Fitness Rehberi"
+  }
+}

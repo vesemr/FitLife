@@ -95,6 +95,7 @@ FitLife/
 
 ---
 
+> **Yayın Notu:** Canlı Netlify yayını statik arayüzü (API yanıt vermezse `fallback-home.json` yedek içeriğiyle Antrenmanlar ve Sağlıklı Beslenme kartları dahil) ve Gemini tabanlı AI Koç fonksiyonunu çalıştırır. Express + SQLite tabanlı `/admin` yönetim paneli ve `/api/public/home` verisi ise yerel ortamda (`npm start`) çalışır.
 ### AI Koç (Netlify + Gemini) Kurulumu
 1. Projeyi GitHub'a yükleyin ve Netlify'da **Add new site > Import from Git** ile bağlayın (`netlify.toml` ayarları otomatik okunur: `publish = "."`, `functions = "netlify/functions"`).
 2. **Site configuration > Environment variables** bölümüne `GEMINI_API_KEY` (Google AI Studio'dan alınan anahtar) ekleyin. İsteğe bağlı: `GEMINI_MODEL` (varsayılan `gemini-2.5-flash`).

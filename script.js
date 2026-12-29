@@ -263,17 +263,36 @@
         }
     }
 
+    function applyPublicData(data) {
+        applySiteContents(data.contents, data.settings);
+        renderKategoriler(data.categories);
+        renderProgramlar(data.programs);
+        renderBeslenme(data.nutrition);
+    }
+
+    // API (Express + SQLite) erişilemezse (ör. statik Netlify yayını) yedek veri dosyası kullanılır.
+    async function loadFallbackSiteData() {
+        try {
+            const res = await fetch('fallback-home.json');
+            if (!res.ok) return;
+            applyPublicData(await res.json());
+        } catch {
+            // Statik HTML içeriği korunur
+        }
+    }
+
     async function loadPublicSiteData() {
+        let data = null;
         try {
             const res = await fetch('/api/public/home');
-            if (!res.ok) return;
-            const data = await res.json();
-            applySiteContents(data.contents, data.settings);
-            renderKategoriler(data.categories);
-            renderProgramlar(data.programs);
-            renderBeslenme(data.nutrition);
+            if (res.ok) data = await res.json();
         } catch {
-            // Statik HTML fallback korunur
+            data = null;
+        }
+        if (data && Array.isArray(data.programs)) {
+            applyPublicData(data);
+        } else {
+            await loadFallbackSiteData();
         }
     }
 
