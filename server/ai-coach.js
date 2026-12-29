@@ -8,7 +8,7 @@ const LEVELS = ['Başlangıç', 'Orta', 'İleri'];
 const DAYS = [3, 4, 5];
 const MAX_QUESTION_LENGTH = 500;
 const REQUEST_TIMEOUT_MS = 15000;
-const DEFAULT_MODEL = 'gemini-2.5-flash';
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
 const SYSTEM_INSTRUCTION = [
     'Sen "FitLife AI Koç" adlı bir fitness ve beslenme rehberisin.',
