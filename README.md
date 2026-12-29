@@ -95,6 +95,12 @@ FitLife/
 
 ---
 
+### AI Koç (Netlify + Gemini) Kurulumu
+1. Projeyi GitHub'a yükleyin ve Netlify'da **Add new site > Import from Git** ile bağlayın (`netlify.toml` ayarları otomatik okunur: `publish = "."`, `functions = "netlify/functions"`).
+2. **Site configuration > Environment variables** bölümüne `GEMINI_API_KEY` (Google AI Studio'dan alınan anahtar) ekleyin. İsteğe bağlı: `GEMINI_MODEL` (varsayılan `gemini-2.5-flash`).
+3. Siteyi yeniden yayınlayın (Deploy). AI Koç `/.netlify/functions/ai-coach` üzerinden çalışır.
+4. Yerelde test için `GEMINI_API_KEY` değerini ortam değişkeni olarak verip `npm start` çalıştırın (`POST /api/public/ai-coach`). Örnek (PowerShell): `$env:GEMINI_API_KEY="..."; npm.cmd start`
+5. Anahtar tanımlı değilse veya API erişilemezse arayüz çökmez; kural tabanlı yedek öneri gösterilir. Anahtar asla istemci koduna yazılmaz.
 ## 5. Erişim Adresleri ve İlk Yönetici Kurulumu
 
 * **Ana Site:** `http://localhost:3000`
@@ -144,6 +150,7 @@ Güvenlik gereği kaynak kodda sabitlenmiş hiçbir yönetici kullanıcı adı v
 ### Genel Kullanıcı API'si (`/api/public` ve `/health`)
 * `GET /health` — Sunucu ve SQLite veritabanı bağlantı durumunu döner.
 * `GET /api/public/home` — Ana site için aktif kategorileri, programları, egzersizleri, beslenme kartlarını, yayınlanmış içerikleri ve genel ayarları döner.
+* `POST /api/public/ai-coach` — FitLife AI Koç (Gemini) yanıtı; doğrulama + rate limit uygular, hata/anahtar yoksa `fallback: true` döner.
 * `POST /api/public/contact` — İletişim formu mesajını doğrulayıp `contact_messages` tablosuna kaydeder.
 
 ### Yönetim API'si (`/api/admin/*`)

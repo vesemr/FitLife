@@ -508,3 +508,107 @@ footer {
         padding: 24px 18px;
     }
 }
+/* FitLife AI Koç */
+.ai-koc-kutu {
+    max-width: 800px;
+    margin: 0 auto;
+    background-color: #1b1b1b;
+    border-radius: 10px;
+    padding: 24px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.ai-profil {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    align-items: end;
+}
+
+.ai-profil label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: #ccc;
+    font-size: 14px;
+}
+
+.ai-profil select {
+    padding: 12px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background-color: #222;
+    color: white;
+    font-size: 16px;
+}
+
+.ai-profil select:focus {
+    border: 1px solid #39d353;
+    outline: none;
+}
+
+.ai-profil button {
+    grid-column: 1 / -1;
+}
+
+.ai-soru {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ai-chipler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ai-chip {
+    padding: 8px 14px;
+    background-color: #222;
+    color: #9ef0ad;
+    border: 1px solid #39d353;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: normal;
+}
+
+.ai-chip:hover {
+    background-color: #1f2e22;
+}
+
+.ai-koc-kutu button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.ai-sonuc {
+    background-color: #111;
+    border-left: 4px solid #39d353;
+    border-radius: 5px;
+    padding: 16px 18px;
+    color: #ddd;
+    line-height: 1.6;
+}
+
+.ai-sonuc p {
+    margin-bottom: 8px;
+}
+
+.ai-sonuc ul {
+    margin: 0 0 8px 20px;
+}
+
+.ai-uyari {
+    color: #777;
+    font-size: 12px;
+}
+
+@media (max-width: 768px) {
+    .ai-profil {
+        grid-template-columns: 1fr;
+    }
+}

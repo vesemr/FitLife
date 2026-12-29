@@ -2,6 +2,7 @@ const express = require('express');
 const { nowIso } = require('../db');
 const { createRateLimiter } = require('../security');
 const { HttpError, requireEmail, requireText } = require('../validators');
+const { handleCoachRequest } = require('../ai-coach');
 
 function createPublicRouter(db) {
     const router = express.Router();
@@ -10,6 +11,21 @@ function createPublicRouter(db) {
         windowMs: 10 * 60 * 1000,
         maxRequests: 15,
         message: 'Çok fazla mesaj gönderildi. Lütfen birkaç dakika bekleyin.'
+    });
+
+    const aiCoachLimiter = createRateLimiter({
+        windowMs: 10 * 60 * 1000,
+        maxRequests: 10,
+        message: 'Çok fazla AI Koç isteği gönderildi. Lütfen birkaç dakika bekleyin.'
+    });
+
+    router.post('/ai-coach', aiCoachLimiter, async (req, res, next) => {
+        try {
+            const result = await handleCoachRequest(req.body);
+            res.status(result.status).json(result.body);
+        } catch (err) {
+            next(err);
+        }
     });
 
     router.get('/home', (req, res) => {

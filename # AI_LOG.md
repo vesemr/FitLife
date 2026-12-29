@@ -90,3 +90,33 @@
    * `server/tests/api.test.js` dosyasına yeni güvenlik/doğrulama kontrollerini kapsayan **Test 15** eklendi; `npm test` ile **15/15** testin geçtiği doğrulandı.
 
 
+
+---
+
+## Tarih: 29.12.2026 (Final Ödevi – FitLife AI Koç: Netlify Functions + Google Gemini API)
+
+**Kullanılan Yapay Zekâ Aracı:** Google Antigravity (kodlama asistanı) ile geliştirme yapıldı; uygulamadaki gerçek yapay zekâ özelliği **Google Gemini API** (`gemini-2.5-flash`, `GEMINI_MODEL` ile değiştirilebilir) üzerinden çalışır.
+
+**AI'a Sorduğum:** Mevcut FitLife projesini bozmadan, API anahtarını istemciye sızdırmadan çalışan, Netlify Functions tabanlı gerçek bir yapay zekâ özelliği (kişiselleştirilmiş antrenman ve beslenme asistanı) nasıl eklenir? Önce dosya planı istedim, onayladıktan sonra uygulattım.
+
+**Eklenen Özellik – FitLife AI Koç:**
+* Ana sayfada `#ai-koc` bölümü ve navigasyonda "AI Koç" bağlantısı.
+* Hızlı profil seçimi (Hedef / Seviye / Haftalık Gün) ile tek tıkla "Kişisel Plan Öner".
+* Serbest soru kutusu (en fazla 500 karakter) ve hazır örnek soru chip'leri.
+* Yükleniyor durumu, çift tıklama engeli, anlaşılır hata/bilgi mesajları.
+* Yanıtlar `innerHTML` yerine `createElement` + `textContent` ile güvenli şekilde basılır.
+
+**Mimari:**
+* `server/ai-coach.js`: Paylaşılan çekirdek (doğrulama, Türkçe sistem talimatı, yerleşik `fetch` ile Gemini çağrısı, `AbortController` ile 15 sn zaman aşımı). `express`/`node:sqlite` bağımlılığı yoktur.
+* `netlify/functions/ai-coach.js`: `exports.handler` (CommonJS), yalnızca `POST`.
+* `server/routes/public.js`: Yerel test için `POST /api/public/ai-coach` (rate limit: 10 dk'da 10 istek).
+* `netlify.toml`: `publish = "."`, `functions = "netlify/functions"`.
+* `GEMINI_API_KEY` yalnızca sunucu/Netlify ortam değişkeninden okunur; istemci koduna veya yanıtlara/loglara yazılmaz.
+* İstemci (`script.js`) önce `/.netlify/functions/ai-coach`, sonra `/api/public/ai-coach` uç noktasını dener; erişilemezse, anahtar yoksa, hata veya zaman aşımı olursa kural tabanlı yerel yedek öneri üretir ve bunun çevrimdışı/yedek mod olduğunu belirtir.
+* Gemini hata/zaman aşımında `{ ok: false, fallback: true }` döner.
+
+**Testler:** `server/tests/api.test.js` içine 16. test eklendi (boş istek, aşırı uzun soru, geçersiz profil, anahtar yokken `fallback: true`, CSRF/Origin kuralının uç noktayı engellememesi). `npm test` ile toplam 16 test geçti (mevcut 15 test korundu).
+
+**Benim Eylemim:** Planı inceleyip onayladım; CommonJS, Netlify bundler uyumu, CSRF/Origin kontrolü ve 15 sn zaman aşımı gibi teknik şartları ekledim; sonuçları test ettim. `GEMINI_API_KEY` değerini kendim Netlify ortam değişkenlerine gireceğim.
+
+**Ne Öğrendim:** Serverless fonksiyonlarla API anahtarını gizli tutmayı, harici bir yapay zekâ API'sini sunucu tarafında güvenle çağırmayı, giriş doğrulama, rate limit, zaman aşımı ve çevrimdışı yedek (fallback) tasarımını öğrendim.

@@ -620,4 +620,46 @@ describe('FitLife Backend, Security & Admin Integration Tests', () => {
         });
         assert.equal(bigPayloadRes.status, 413);
     });
+
+    it('16. AI Koç endpoint validates input, is not blocked by CSRF, and returns controlled fallback without API key', async () => {
+        const savedKey = process.env.GEMINI_API_KEY;
+        delete process.env.GEMINI_API_KEY;
+        try {
+            const empty = await request('/api/public/ai-coach', { method: 'POST', body: {} });
+            assert.equal(empty.status, 400);
+
+            const tooLong = await request('/api/public/ai-coach', { method: 'POST', body: { question: 'a'.repeat(501) } });
+            assert.equal(tooLong.status, 400);
+
+            const badGoal = await request('/api/public/ai-coach', {
+                method: 'POST',
+                body: { goal: 'Hack', level: 'Orta', days: 3 }
+            });
+            assert.equal(badGoal.status, 400);
+
+            const noKey = await request('/api/public/ai-coach', {
+                method: 'POST',
+                body: { question: 'Haftada 3 gün nasıl çalışmalıyım?' }
+            });
+            assert.equal(noKey.status, 503);
+            assert.equal(noKey.data.ok, false);
+            assert.equal(noKey.data.fallback, true);
+
+            const sameOrigin = await request('/api/public/ai-coach', {
+                method: 'POST',
+                headers: { Origin: baseUrl },
+                body: { goal: 'Kas Kazanımı', level: 'Orta', days: 4 }
+            });
+            assert.equal(sameOrigin.status, 503);
+
+            const crossOrigin = await request('/api/public/ai-coach', {
+                method: 'POST',
+                headers: { Origin: 'https://evil.example' },
+                body: { question: 'merhaba' }
+            });
+            assert.equal(crossOrigin.status, 403);
+        } finally {
+            if (savedKey !== undefined) process.env.GEMINI_API_KEY = savedKey;
+        }
+    });
 });

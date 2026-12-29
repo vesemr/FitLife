@@ -16,6 +16,7 @@
             <a href="#anasayfa">Ana Sayfa</a>
             <a href="#antrenman">Antrenmanlar</a>
             <a href="#beslenme">Beslenme</a>
+            <a href="#ai-koc">AI Koç</a>
             <a href="#iletisim">İletişim</a>
         </nav>
     </header>
@@ -117,6 +118,48 @@
         <h2 id="nutritionHeading">Sağlıklı Beslenme</h2>
         <p id="nutritionIntro" class="section-intro">Kas gelişimi ve sağlıklı yaşam için dengeli beslen, yeterli protein al ve su tüketimini ihmal etme.</p>
         <div id="nutritionCards" class="cards nutrition-cards"></div>
+    </section>
+
+    <!-- FitLife AI Koç Bölümü -->
+    <section id="ai-koc">
+        <h2>FitLife AI Koç</h2>
+        <p class="section-intro">Hedefini seç, kişisel plan al ya da antrenman ve beslenme sorunu sor.</p>
+        <div class="ai-koc-kutu">
+            <div class="ai-profil">
+                <label for="aiHedef">Hedef
+                    <select id="aiHedef">
+                        <option>Kas Kazanımı</option>
+                        <option>Yağ Yakımı</option>
+                        <option>Form Koruma</option>
+                    </select>
+                </label>
+                <label for="aiSeviye">Seviye
+                    <select id="aiSeviye">
+                        <option>Başlangıç</option>
+                        <option>Orta</option>
+                        <option>İleri</option>
+                    </select>
+                </label>
+                <label for="aiGun">Haftalık Gün
+                    <select id="aiGun">
+                        <option value="3">3 gün</option>
+                        <option value="4">4 gün</option>
+                        <option value="5">5 gün</option>
+                    </select>
+                </label>
+                <button id="aiPlanBtn" type="button">Kişisel Plan Öner</button>
+            </div>
+
+            <form id="aiSoruFormu" class="ai-soru">
+                <textarea id="aiSoru" aria-label="AI Koç'a sorunuz" placeholder="Antrenman veya beslenme hakkında sorunu yaz..." maxlength="500"></textarea>
+                <div id="aiChipler" class="ai-chipler"></div>
+                <button id="aiSorBtn" type="submit">Koç'a Sor</button>
+            </form>
+
+            <p id="aiDurum" class="form-durum gizli" role="status" aria-live="polite"></p>
+            <div id="aiSonuc" class="ai-sonuc gizli" aria-live="polite"></div>
+            <p class="ai-uyari">Bu öneriler genel bilgilendirme amaçlıdır, tıbbi tavsiye değildir.</p>
+        </div>
     </section>
 
     <!-- İletişim Bölümü -->

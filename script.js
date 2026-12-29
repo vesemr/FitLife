@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     const iletisimFormu = document.getElementById('iletisimFormu');
     const iletisimDurum = document.getElementById('iletisimDurum');
     const aramaKutusu = document.getElementById('aramaKutusu');
@@ -399,4 +399,208 @@
     });
 
     loadPublicSiteData();
+})();
+
+// FitLife AI Koç
+(() => {
+    const planBtn = document.getElementById('aiPlanBtn');
+    const form = document.getElementById('aiSoruFormu');
+    if (!planBtn || !form) return;
+
+    const hedefEl = document.getElementById('aiHedef');
+    const seviyeEl = document.getElementById('aiSeviye');
+    const gunEl = document.getElementById('aiGun');
+    const soruEl = document.getElementById('aiSoru');
+    const sorBtn = document.getElementById('aiSorBtn');
+    const chipKonteyner = document.getElementById('aiChipler');
+    const durumEl = document.getElementById('aiDurum');
+    const sonucEl = document.getElementById('aiSonuc');
+
+    const ENDPOINTS = ['/.netlify/functions/ai-coach', '/api/public/ai-coach'];
+    const ORNEK_SORULAR = [
+        'Antrenman sonrası ne yemeliyim?',
+        'Evde ekipmansız nasıl çalışabilirim?',
+        'Günde kaç gram protein almalıyım?',
+        'Kas ağrısı varken antrenman yapmalı mıyım?'
+    ];
+    let yukleniyor = false;
+
+    function durumGoster(mesaj, tur) {
+        durumEl.textContent = mesaj;
+        durumEl.classList.remove('gizli', 'basarili', 'hata');
+        if (tur) durumEl.classList.add(tur);
+    }
+
+    function durumGizle() {
+        durumEl.textContent = '';
+        durumEl.classList.add('gizli');
+        durumEl.classList.remove('basarili', 'hata');
+    }
+
+    function yuklemeAyarla(aktif) {
+        yukleniyor = aktif;
+        planBtn.disabled = aktif;
+        sorBtn.disabled = aktif;
+        chipKonteyner.querySelectorAll('button').forEach((b) => { b.disabled = aktif; });
+        if (aktif) durumGoster('AI Koç yanıt hazırlıyor...', null);
+    }
+
+    function satirTemizle(satir) {
+        return satir.replace(/\*\*|__|`/g, '').replace(/^#{1,6}\s*/, '');
+    }
+
+    // Güvenli render: yalnızca createElement + textContent (HTML string enjeksiyonu yok).
+    function sonucYaz(metin) {
+        sonucEl.replaceChildren();
+        let liste = null;
+        metin.split(/\r?\n/).forEach((ham) => {
+            const satir = ham.trim();
+            if (!satir) { liste = null; return; }
+            const madde = satir.match(/^[*\-•]\s+(.*)$/);
+            if (madde) {
+                if (!liste) {
+                    liste = document.createElement('ul');
+                    sonucEl.appendChild(liste);
+                }
+                const li = document.createElement('li');
+                li.textContent = satirTemizle(madde[1]);
+                liste.appendChild(li);
+            } else {
+                liste = null;
+                const p = document.createElement('p');
+                p.textContent = satirTemizle(satir);
+                sonucEl.appendChild(p);
+            }
+        });
+        sonucEl.classList.remove('gizli');
+    }
+
+    function yerelOneri(profil, soru) {
+        const { goal, level, days } = profil;
+        const satirlar = [];
+        if (goal && level && days) {
+            const split = days === 3 ? 'Tüm vücut (Pzt / Çar / Cum)'
+                : days === 4 ? 'Üst vücut / Alt vücut (2+2)'
+                : 'İtiş / Çekiş / Bacak / Omuz-Kol / Kardiyo-Core';
+            const set = level === 'Başlangıç' ? '2-3 set x 10-12 tekrar'
+                : level === 'Orta' ? '3-4 set x 8-12 tekrar' : '4-5 set x 6-10 tekrar';
+            satirlar.push(`Hedef: ${goal} | Seviye: ${level} | ${days} gün/hafta`);
+            satirlar.push(`- Program yapısı: ${split}`);
+            satirlar.push(`- Hacim: ${set}, setler arası 60-120 sn dinlenme`);
+            if (goal === 'Kas Kazanımı') {
+                satirlar.push('- Beslenme: hafif kalori fazlası, kg başına yaklaşık 1,6-2 g protein');
+                satirlar.push('- Ağırlığı kademeli artır, bileşik hareketlere öncelik ver');
+            } else if (goal === 'Yağ Yakımı') {
+                satirlar.push('- Beslenme: ılımlı kalori açığı, yüksek protein, bol sebze ve su');
+                satirlar.push('- Haftada 2-3 kez 20-30 dk tempolu yürüyüş/kardiyo ekle');
+            } else {
+                satirlar.push('- Beslenme: bakım kalorisi, dengeli protein-karbonhidrat-yağ dağılımı');
+                satirlar.push('- Haftada 1-2 kez hafif kardiyo ve esneme ile hareketliliği koru');
+            }
+            satirlar.push('- Uyku: gecede 7-9 saat, haftada en az 1-2 gün tam dinlenme');
+        }
+        if (soru) {
+            const s = soru.toLocaleLowerCase('tr-TR');
+            satirlar.push(`Sorunuz: ${soru}`);
+            if (/protein/.test(s)) {
+                satirlar.push('- Aktif bireyler için günlük yaklaşık 1,2-2 g/kg protein genel bir aralıktır; yumurta, yoğurt, tavuk, baklagil iyi kaynaklardır.');
+            } else if (/yemeli|beslen|öğün|diyet|kalori|yağ|kilo/.test(s)) {
+                satirlar.push('- Antrenman sonrası 1-2 saat içinde protein + karbonhidrat içeren dengeli bir öğün tercih et (ör. yoğurt-meyve, tavuk-pilav).');
+                satirlar.push('- Gün boyu yeterli su iç ve işlenmiş gıdaları sınırla.');
+            } else if (/ağrı|sakat|acı|hasta/.test(s)) {
+                satirlar.push('- Keskin ağrı veya şişlik varsa antrenmanı durdur ve bir sağlık uzmanına danış.');
+                satirlar.push('- Hafif kas ağrısında yürüyüş, esneme ve yeterli uyku toparlanmaya yardımcı olur.');
+            } else if (/ev|ekipman/.test(s)) {
+                satirlar.push('- Şınav, squat, lunge, plank ve köprü hareketleriyle 3 set x 10-15 tekrarlık tüm vücut rutini yapabilirsin.');
+            } else {
+                satirlar.push('- Düzenli antrenman, dengeli beslenme, yeterli uyku ve kademeli ilerleme temel kuraldır.');
+                satirlar.push('- Her antrenmandan önce 5-10 dk ısınmayı unutma.');
+            }
+        }
+        satirlar.push('Not: Bu öneriler genel bilgilendirme amaçlıdır, tıbbi tavsiye değildir.');
+        return satirlar.join('\n');
+    }
+
+    async function istekAt(govde) {
+        for (const url of ENDPOINTS) {
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(govde)
+                });
+                let veri = null;
+                try { veri = await res.json(); } catch { veri = null; }
+                if (res.status === 400 && veri && veri.error) {
+                    return { dogrulamaHatasi: veri.error };
+                }
+                if (res.ok && veri && veri.ok && typeof veri.answer === 'string') {
+                    return { cevap: veri.answer };
+                }
+                if (veri && veri.fallback) return null;
+                // 404/405 vb.: bir sonraki uç noktayı dene
+            } catch {
+                // Ağ hatası: bir sonraki uç noktayı dene
+            }
+        }
+        return null;
+    }
+
+    async function gonder(govde) {
+        if (yukleniyor) return;
+        yuklemeAyarla(true);
+        sonucEl.classList.add('gizli');
+        try {
+            const sonuc = await istekAt(govde);
+            if (sonuc && sonuc.dogrulamaHatasi) {
+                durumGoster(sonuc.dogrulamaHatasi, 'hata');
+            } else if (sonuc && sonuc.cevap) {
+                sonucYaz(sonuc.cevap);
+                durumGoster('AI Koç yanıtı hazır.', 'basarili');
+            } else {
+                sonucYaz(yerelOneri(
+                    { goal: govde.goal, level: govde.level, days: govde.days },
+                    govde.question || ''
+                ));
+                durumGoster('AI servisine ulaşılamadı; çevrimdışı/yedek mod ile hazır bir öneri gösteriliyor.', 'hata');
+            }
+        } finally {
+            yuklemeAyarla(false);
+        }
+    }
+
+    planBtn.addEventListener('click', () => {
+        gonder({
+            goal: hedefEl.value,
+            level: seviyeEl.value,
+            days: Number(gunEl.value)
+        });
+    });
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const soru = soruEl.value.trim();
+        if (!soru) {
+            durumGoster('Lütfen bir soru yazın.', 'hata');
+            return;
+        }
+        if (soru.length > 500) {
+            durumGoster('Soru en fazla 500 karakter olabilir.', 'hata');
+            return;
+        }
+        gonder({ question: soru });
+    });
+
+    ORNEK_SORULAR.forEach((metin) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'ai-chip';
+        chip.textContent = metin;
+        chip.addEventListener('click', () => {
+            soruEl.value = metin;
+            soruEl.focus();
+            durumGizle();
+        });
+        chipKonteyner.appendChild(chip);
+    });
 })();
