@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
     const iletisimFormu = document.getElementById('iletisimFormu');
     const iletisimDurum = document.getElementById('iletisimDurum');
     const aramaKutusu = document.getElementById('aramaKutusu');
