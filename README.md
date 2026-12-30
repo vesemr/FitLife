@@ -2,6 +2,22 @@
 
 **FitLife**, spor yapmak isteyen kullanıcıların kas gruplarına göre antrenman programlarını ve egzersiz hareketlerini incelemesini, kendi antrenman listelerini oluşturmasını ve sağlıklı beslenme rehberine ulaşmasını sağlayan; arka planda **Node.js + Express + SQLite** veritabanı ve tam kapsamlı **Yönetim Paneli** ile entegre çalışan modern, mobil uyumlu bir web uygulamasıdır.
 
+## 🌐 Canlı Demo
+
+**Ana canlı yayın (Render):** [https://fitlife-5tdg.onrender.com/](https://fitlife-5tdg.onrender.com/)
+
+Tüm özellikler tek canlı link üzerinden tam işlevsel çalışır (Node.js + Express + SQLite tam yığın):
+* Ana sayfa, Antrenmanlar ve Sağlıklı Beslenme içerikleri (veritabanından)
+* İletişim formu (mesajlar SQLite'a kaydedilir)
+* **FitLife AI Koç** (Google Gemini, `gemini-3.5-flash-lite`)
+* `/admin` Yönetim Paneli (`https://fitlife-5tdg.onrender.com/admin`)
+
+> **Render Ücretsiz (Free) Plan Notu**
+> * Sunucu 15 dakika hareketsiz kaldığında uyku moduna geçer; ilk istekte uyanması yaklaşık 30–60 saniye sürebilir.
+> * Ücretsiz planda kalıcı disk bulunmaz. Sunucu uyuyup uyandığında veya yeniden deploy edildiğinde SQLite veritabanı başlangıç (`seed`) verilerine döner; admin panelinden yapılan değişiklikler ve gelen iletişim mesajları kalıcı değildir.
+> * Yönetici hesabı, ortam değişkenlerinden (`FITLIFE_ADMIN_*`) otomatik ve güvenli şekilde yeniden oluşturulur; parola kaynak kodda tutulmaz.
+> * Kalıcı veri için ücretli plan ve Persistent Disk gerekir (`render.yaml` bu yapılandırmayı içerir).
+
 ---
 
 ## 1. Projenin Amacı ve Özellikleri
@@ -44,7 +60,7 @@ FitLife/
 ├── favicon.png                   # Site ve Admin Paneli ikonu
 ├── package.json                  # Bağımlılıklar ve npm scriptleri
 ├── package-lock.json             # Kilitli bağımlılık sürümleri
-├── render.yaml                   # Render Blueprint (Starter + Persistent Disk) yapılandırması
+├── render.yaml                   # Render Blueprint yapılandırması (kalıcı disk için ücretli plan)
 ├── README.md                     # Proje dokümantasyonu
 ├── # AI_LOG.md                   # Geliştirme ve karar günlüğü
 ├── data/                         # (Çalışma anında oluşur, .gitignore ile hariç tutulur)
@@ -95,13 +111,19 @@ FitLife/
 
 ---
 
-> **Yayın Notu:** Canlı Netlify yayını statik arayüzü (API yanıt vermezse `fallback-home.json` yedek içeriğiyle Antrenmanlar ve Sağlıklı Beslenme kartları dahil) ve Gemini tabanlı AI Koç fonksiyonunu çalıştırır. Express + SQLite tabanlı `/admin` yönetim paneli ve `/api/public/home` verisi ise yerel ortamda (`npm start`) çalışır.
-### AI Koç (Netlify + Gemini) Kurulumu
+### Alternatif Statik Yayın (Netlify)
+
+> İkincil seçenek: [https://fitlife-vesemr.netlify.app/#anasayfa](https://fitlife-vesemr.netlify.app/#anasayfa) adresindeki Netlify yayını statik arayüzü (`/api/public/home` yanıt vermediğinde `fallback-home.json` yedek verisiyle Antrenmanlar ve Sağlıklı Beslenme kartları dahil) ve Gemini AI Koç fonksiyonunu çalıştırır. Express + SQLite tabanlı `/admin` yönetim paneli (ve iletişim formu) Render canlı yayınında ([https://fitlife-5tdg.onrender.com/admin](https://fitlife-5tdg.onrender.com/admin)) veya yerel ortamda (`npm start`) erişilebilir.
+
 1. Projeyi GitHub'a yükleyin ve Netlify'da **Add new site > Import from Git** ile bağlayın (`netlify.toml` ayarları otomatik okunur: `publish = "."`, `functions = "netlify/functions"`).
-2. **Site configuration > Environment variables** bölümüne `GEMINI_API_KEY` (Google AI Studio'dan alınan anahtar) ekleyin. İsteğe bağlı: `GEMINI_MODEL` (varsayılan `gemini-2.5-flash`).
-3. Siteyi yeniden yayınlayın (Deploy). AI Koç `/.netlify/functions/ai-coach` üzerinden çalışır.
-4. Yerelde test için `GEMINI_API_KEY` değerini ortam değişkeni olarak verip `npm start` çalıştırın (`POST /api/public/ai-coach`). Örnek (PowerShell): `$env:GEMINI_API_KEY="..."; npm.cmd start`
-5. Anahtar tanımlı değilse veya API erişilemezse arayüz çökmez; kural tabanlı yedek öneri gösterilir. Anahtar asla istemci koduna yazılmaz.
+2. **Site configuration > Environment variables** bölümüne `GEMINI_API_KEY` ekleyin. İsteğe bağlı: `GEMINI_MODEL` (varsayılan `gemini-3.5-flash-lite`).
+3. Siteyi yeniden yayınlayın. AI Koç `/.netlify/functions/ai-coach` üzerinden çalışır.
+
+### Yerelde AI Koç Testi
+`GEMINI_API_KEY` değerini ortam değişkeni olarak verip `npm start` çalıştırın (`POST /api/public/ai-coach`). Örnek (PowerShell): `$env:GEMINI_API_KEY="..."; npm.cmd start`. Anahtar tanımlı değilse veya API erişilemezse arayüz çökmez; kural tabanlı yedek öneri gösterilir. Anahtar asla istemci koduna yazılmaz.
+
+---
+
 ## 5. Erişim Adresleri ve İlk Yönetici Kurulumu
 
 * **Ana Site:** `http://localhost:3000`
